@@ -1,0 +1,2305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b24">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A Kurdish heritage-inspired Klondike Solitaire card game with original vector emblems.">
+  <title>Sun of the Mountains — Kurdish Solitaire</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --forest: #102b24;
+  --forest-deep: #091d18;
+  --forest-soft: #173b31;
+  --gold: #d5b36b;
+  --gold-light: #ecd8a4;
+  --paper: #f7f0df;
+  --paper-edge: #d8c8a8;
+  --ink: #202b26;
+  --muted: #b8c7bb;
+  --red: #a64240;
+  --black-suit: #18352c;
+  --card-w: clamp(42px, 8.25vw, 86px);
+  --card-h: clamp(60px, 11.8vw, 123px);
+  --card-radius: 8px;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--forest-deep); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #f4ecd9;
+  font-family: Manrope, Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(64, 105, 77, .42), transparent 48%),
+    radial-gradient(ellipse at 8% 88%, rgba(26, 73, 55, .28), transparent 35%),
+    linear-gradient(135deg, #0d271f 0%, #102e25 52%, #0b211b 100%);
+  overflow-x: hidden;
+}
+button { font: inherit; }
+.ambient { position: fixed; pointer-events: none; z-index: 0; opacity: .12; filter: blur(1px); }
+.ambient-one { width: 460px; height: 460px; border: 1px solid #d5b36b; border-radius: 50%; left: -270px; top: 28%; box-shadow: 0 0 0 26px rgba(213,179,107,.06), 0 0 0 54px rgba(213,179,107,.04); }
+.ambient-two { width: 360px; height: 360px; border: 1px solid #d5b36b; border-radius: 50%; right: -240px; top: 5%; box-shadow: 0 0 0 22px rgba(213,179,107,.05), 0 0 0 46px rgba(213,179,107,.035); }
+.app-shell { position: relative; z-index: 1; width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 20px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding-bottom:19px; border-bottom:1px solid rgba(213,179,107,.22); }
+.brand-lockup { display:flex; gap:13px; align-items:center; }
+.sun-mark { width:47px; height:47px; flex:0 0 47px; color:var(--gold); filter:drop-shadow(0 0 9px rgba(213,179,107,.22)); }
+.sun-mark svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; }
+.sun-mark .sun-core { fill:currentColor; stroke:none; }
+.eyebrow,.kicker,.modal-kicker { letter-spacing:.22em; font-size:9px; font-weight:800; color:var(--gold); }
+h1,h2 { font-family:'Cormorant Garamond', Georgia, serif; }
+h1 { margin:0; color:#f8edcf; font-size:clamp(25px,3vw,35px); line-height:1; font-weight:600; letter-spacing:.01em; }
+.topbar-right { display:flex; align-items:center; gap:18px; }
+.edition-label { display:flex; align-items:center; gap:8px; color:#b8c7bb; font-size:9px; letter-spacing:.16em; font-weight:800; white-space:nowrap; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:#c5a35e; box-shadow:0 0 10px rgba(213,179,107,.65); }
+.icon-button { display:flex; align-items:center; gap:8px; padding:9px 12px; color:#f1dfb7; background:rgba(255,255,255,.035); border:1px solid rgba(213,179,107,.32); border-radius:999px; cursor:pointer; font-size:11px; transition:.18s ease; }
+.icon-button:hover,.action-button:hover { background:rgba(255,255,255,.09); border-color:rgba(236,216,164,.7); transform:translateY(-1px); }
+.intro-row { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding:24px 2px 20px; }
+.kicker { margin:0 0 6px; }
+.intro-row h2 { margin:0; font-size:clamp(25px,3.1vw,36px); line-height:1.04; font-weight:600; color:#f5ecd8; }
+.intro-copy { margin:6px 0 0; max-width:560px; color:#b8c7bb; font-size:12px; line-height:1.55; }
+.stats { display:flex; align-items:flex-end; gap:0; padding-bottom:2px; }
+.stat { min-width:69px; padding:0 13px; border-left:1px solid rgba(213,179,107,.22); display:flex; flex-direction:column; gap:2px; }
+.stat:first-child { border-left:0; }
+.stat-label { color:#93a89a; font-size:8px; letter-spacing:.16em; font-weight:800; }
+.stat strong { color:#f6e6c5; font:600 21px 'Cormorant Garamond', Georgia, serif; line-height:1; font-variant-numeric:tabular-nums; }
+.best-stat strong { color:#d9bd7e; }
+.game-panel { overflow:hidden; border:1px solid rgba(213,179,107,.36); border-radius:17px; background:linear-gradient(180deg, rgba(8,27,21,.55), rgba(6,22,17,.7)); box-shadow:0 24px 65px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.035); }
+.game-toolbar { min-height:59px; padding:11px 15px; display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(213,179,107,.18); background:rgba(255,255,255,.018); }
+.toolbar-group { display:flex; align-items:center; gap:8px; }
+.toolbar-right { justify-content:flex-end; }
+.action-button { display:inline-flex; align-items:center; gap:7px; justify-content:center; min-height:34px; padding:0 12px; border:1px solid rgba(213,179,107,.26); border-radius:8px; background:rgba(255,255,255,.035); color:#e9e0cc; font-size:10px; font-weight:700; cursor:pointer; transition:.18s ease; }
+.action-button:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+.action-button.primary { color:#1c2c23; background:linear-gradient(135deg,#e7d19a,#caa85c); border-color:#e5cb8e; box-shadow:0 3px 12px rgba(0,0,0,.14); }
+.action-button.primary:hover { background:linear-gradient(135deg,#f0dfb5,#d5b66f); }
+.button-icon { font-size:16px; line-height:0; }
+.draw-switch { height:34px; display:flex; align-items:center; gap:3px; padding:3px 4px 3px 9px; border:1px solid rgba(213,179,107,.24); border-radius:8px; color:#b9c5bb; }
+.switch-label { margin-right:3px; font-size:8px; font-weight:800; letter-spacing:.15em; }
+.switch-choice { width:24px; height:25px; border:0; border-radius:5px; color:#c9d1c8; background:transparent; cursor:pointer; font-size:10px; font-weight:800; }
+.switch-choice.active { color:#1c2c23; background:#d7bb7d; }
+.table-wrap { position:relative; padding:25px clamp(10px,2.2vw,27px) 17px; background:
+  radial-gradient(ellipse at 50% 0%, rgba(65,107,74,.24), transparent 58%),
+  repeating-linear-gradient(135deg, rgba(255,255,255,.009) 0 1px, transparent 1px 5px),
+  linear-gradient(145deg,#15382d,#102e25 50%,#0d2a22);
+  min-height:440px;
+}
+.table-wrap::before { content:""; position:absolute; inset:9px; border:1px solid rgba(213,179,107,.12); border-radius:11px; pointer-events:none; }
+.table-ornament { position:absolute; top:44%; color:rgba(213,179,107,.12); font-size:34px; pointer-events:none; }
+.ornament-left { left:12px; }.ornament-right { right:12px; }
+.upper-row,.tableau-row { display:grid; grid-template-columns:repeat(7,minmax(0,var(--card-w))); justify-content:space-between; gap:clamp(5px,1.35vw,15px); width:100%; position:relative; z-index:1; }
+.upper-row { align-items:start; min-height:calc(var(--card-h) + 18px); }
+.top-slot { position:relative; width:var(--card-w); height:var(--card-h); border-radius:var(--card-radius); }
+.stock-slot,.waste-slot,.foundation-slot { display:flex; align-items:flex-start; justify-content:flex-start; }
+.stock-slot { cursor:pointer; }
+.stock-slot .playing-card { cursor:pointer; }
+.stock-empty { width:var(--card-w); height:var(--card-h); border-radius:var(--card-radius); border:1px dashed rgba(235,216,166,.34); color:rgba(235,216,166,.5); display:flex; align-items:center; justify-content:center; font:26px Georgia,serif; }
+.waste-slot .playing-card { position:absolute; left:0; top:0; }
+.foundation-slot { display:flex; align-items:flex-start; justify-content:flex-start; border-radius:var(--card-radius); cursor:pointer; }
+.foundation-placeholder { width:100%; height:100%; border:1px dashed rgba(235,216,166,.32); border-radius:var(--card-radius); display:flex; align-items:center; justify-content:center; color:rgba(235,216,166,.55); font:25px Georgia,serif; background:rgba(255,255,255,.018); }
+.foundation-slot .playing-card { position:absolute; inset:0; }
+.tableau-row { align-items:start; min-height:calc(var(--card-h) + 180px); margin-top:6px; }
+.tableau-column { position:relative; min-width:0; min-height:var(--card-h); border-radius:var(--card-radius); }
+.tableau-column.empty-target::after { content:"K"; position:absolute; inset:0; height:var(--card-h); border:1px dashed rgba(235,216,166,.27); border-radius:var(--card-radius); color:rgba(235,216,166,.35); font:italic 21px 'Cormorant Garamond',serif; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.playing-card { position:relative; display:block; flex:0 0 auto; width:var(--card-w); height:var(--card-h); padding:0; border:1px solid #cdbd9b; border-radius:var(--card-radius); overflow:hidden; color:var(--ink); background:var(--paper); box-shadow:0 3px 6px rgba(0,0,0,.19),0 1px 0 rgba(255,255,255,.7) inset; user-select:none; -webkit-user-select:none; touch-action:none; cursor:grab; transition:box-shadow .14s ease, transform .14s ease, outline-color .14s ease; }
+.playing-card:active { cursor:grabbing; }
+.playing-card::before { content:""; position:absolute; inset:3px; z-index:2; border:1px solid rgba(153,120,62,.24); border-radius:5px; pointer-events:none; }
+.playing-card.red-suit { color:#d21f35; }
+.playing-card.black-suit { color:#171717; }
+.playing-card.selected { outline:3px solid #f1d68f; outline-offset:2px; transform:translateY(-3px); box-shadow:0 0 0 4px rgba(213,179,107,.15),0 8px 18px rgba(0,0,0,.28); z-index:50 !important; }
+.playing-card.hint-card { outline:3px solid #fff1a6; outline-offset:2px; box-shadow:0 0 18px rgba(255,224,131,.55); z-index:51 !important; }
+.playing-card:focus-visible { outline:3px solid #f1d68f; outline-offset:2px; }
+.card-corner { position:absolute; z-index:4; top:5px; left:6px; display:flex; flex-direction:column; align-items:center; gap:0; font-family:Georgia,serif; font-size:clamp(8px,1vw,12px); font-weight:700; line-height:.93; text-shadow:0 1px rgba(255,255,255,.65); }
+.card-corner .corner-suit { font-size:clamp(8px,.94vw,11px); }
+.card-corner.bottom { top:auto; left:auto; right:6px; bottom:5px; transform:rotate(180deg); }
+.card-art { position:absolute; inset:20px 5px 18px; z-index:1; overflow:hidden; display:grid; place-items:center; border-radius:4px; border:1px solid rgba(116,86,46,.32); background:radial-gradient(ellipse at 50% 42%,#fff9e8 0%,#eee2c5 58%,#d9c69c 100%); box-shadow:inset 0 0 13px rgba(82,62,30,.12); }
+.card-art::before { content:""; position:absolute; inset:5px; border:1px solid rgba(150,113,54,.24); border-radius:3px; pointer-events:none; }
+.card-art::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 43%,rgba(70,49,20,.08)); }
+.emblem-svg { position:relative; z-index:1; display:block; width:100%; height:100%; padding:4%; overflow:visible; }
+.emblem-svg .medallion { fill:rgba(255,252,240,.46); stroke:#b18b4b; stroke-width:1.7; }
+.emblem-svg .medallion-inner { fill:none; stroke:rgba(140,104,49,.42); stroke-width:1; stroke-dasharray:2 2; }
+.emblem-svg .emblem-primary { fill:none; stroke:currentColor; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.emblem-svg .emblem-secondary { fill:none; stroke:#a77c39; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.emblem-svg .emblem-fill { fill:currentColor; stroke:#a77c39; stroke-width:1.2; stroke-linejoin:round; }
+.emblem-svg .emblem-gold { fill:none; stroke:#b18a43; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.emblem-svg .emblem-gold-fill { fill:#c39b50; stroke:#8d682f; stroke-width:1.1; stroke-linejoin:round; }
+.emblem-svg .flag-red { fill:#b44843; }
+.emblem-svg .flag-white { fill:#fff9e8; }
+.emblem-svg .flag-green { fill:#28724e; }
+.card-caption { position:absolute; z-index:3; left:7px; right:7px; bottom:20px; text-align:center; color:#f6ebd1; font-size:clamp(4px,.52vw,6px); letter-spacing:.13em; line-height:1.1; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-ornament { position:absolute; z-index:3; top:50%; left:50%; transform:translate(-50%,-50%); color:rgba(239,220,174,.42); font:clamp(11px,1.5vw,18px) Georgia,serif; pointer-events:none; text-shadow:0 1px 4px rgba(0,0,0,.55); }
+.card-back { background:
+  repeating-linear-gradient(45deg,transparent 0 6px,rgba(228,203,145,.12) 6px 7px),
+  repeating-linear-gradient(-45deg,transparent 0 6px,rgba(228,203,145,.1) 6px 7px),
+  radial-gradient(circle at center,rgba(206,171,93,.23),transparent 45%),
+  linear-gradient(135deg,#164333,#0b2c23); border:1px solid #d5b36b; }
+.card-back::before { inset:5px; border:1px solid rgba(236,216,164,.8); }
+.card-back .back-frame { position:absolute; inset:9px; border:1px solid rgba(236,216,164,.48); border-radius:4px; display:flex; align-items:center; justify-content:center; }
+.card-back .back-sun { width:57%; aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#e5c879; border:1px solid rgba(236,216,164,.68); box-shadow:0 0 0 4px rgba(213,179,107,.08),0 0 16px rgba(213,179,107,.16); font:clamp(20px,3vw,34px) Georgia,serif; text-shadow:0 1px 6px rgba(0,0,0,.45); }
+.card-back .back-corner { position:absolute; color:#e4ca8d; font-size:clamp(5px,.7vw,8px); opacity:.8; }
+.card-back .back-corner.a { top:8px; left:9px; }.card-back .back-corner.b { bottom:8px; right:9px; transform:rotate(180deg); }
+.card-placeholder { width:var(--card-w); height:var(--card-h); border-radius:var(--card-radius); border:1px dashed rgba(235,216,166,.25); }
+.tableau-card { position:absolute; left:0; top:var(--offset); z-index:var(--z); }
+.tableau-column .playing-card { position:absolute; left:0; top:var(--offset); z-index:var(--z); }
+.waste-fan .playing-card { box-shadow:0 3px 6px rgba(0,0,0,.22); }
+.table-caption { text-align:center; color:rgba(226,207,160,.48); font-size:7px; font-weight:800; letter-spacing:.34em; margin-top:15px; }
+.table-caption span { margin:0 7px; color:rgba(213,179,107,.68); }
+.game-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:44px; padding:10px 16px; border-top:1px solid rgba(213,179,107,.16); background:rgba(255,255,255,.018); }
+.message-line { color:#d7c9a9; font-size:10px; min-height:16px; }
+.footer-note { color:#91a69a; font-size:9px; white-space:nowrap; }
+.mini-sun { color:var(--gold); font-size:14px; vertical-align:-1px; margin-right:4px; }
+.page-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px 0; color:rgba(182,198,184,.59); font-size:8px; letter-spacing:.13em; font-weight:700; }
+kbd { display:inline-flex; min-width:16px; height:16px; justify-content:center; align-items:center; margin-left:6px; border:1px solid rgba(213,179,107,.27); border-radius:4px; color:#d5c396; font:700 8px Manrope,sans-serif; }
+
+.modal-backdrop { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(3,13,10,.76); backdrop-filter:blur(8px); }
+.modal-backdrop[hidden] { display:none; }
+.modal { position:relative; width:min(640px,100%); max-height:min(82vh,760px); overflow:auto; padding:29px clamp(20px,4vw,38px) 30px; border:1px solid rgba(213,179,107,.56); border-radius:16px; color:#ece4d1; background:linear-gradient(145deg,#15382d,#0d241e); box-shadow:0 28px 90px rgba(0,0,0,.45); }
+.modal-close { position:absolute; top:12px; right:14px; width:30px; height:30px; border:1px solid rgba(213,179,107,.32); border-radius:50%; color:#f0dfb6; background:rgba(255,255,255,.04); font-size:20px; cursor:pointer; }
+.modal-kicker { margin-bottom:7px; }
+.modal h2 { margin:0 28px 17px 0; font-size:34px; line-height:1; color:#f5e8ca; }
+.modal-content { color:#c2d0c5; font-size:12px; line-height:1.7; }
+.modal-content h3 { margin:22px 0 8px; color:#e9d8ae; font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
+.modal-content p { margin:8px 0; }
+.modal-content a { color:#e5c77f; text-decoration:underline; text-underline-offset:3px; }
+.modal-content ul { padding-left:18px; margin:8px 0; }
+.art-credit { padding:10px 0; border-top:1px solid rgba(213,179,107,.14); }
+.art-credit strong { display:block; color:#f0e3c6; font-size:11px; }
+.art-credit span { display:block; color:#aebfb2; font-size:10px; }
+.rules-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.rule-tile { padding:12px; border:1px solid rgba(213,179,107,.18); border-radius:9px; background:rgba(255,255,255,.025); }
+.rule-tile strong { display:block; margin-bottom:4px; color:#ead8ab; font-size:11px; }
+.rule-tile span { display:block; color:#b8c9bc; font-size:10px; }
+.win-banner { padding:13px 14px; border:1px solid rgba(213,179,107,.4); border-radius:10px; background:rgba(213,179,107,.1); color:#f1dfa9; }
+
+@media (min-width: 1000px) { :root { --card-w: 86px; } }
+@media (max-width: 760px) {
+  .app-shell { width:calc(100% - 24px); padding-top:14px; }
+  .topbar { padding-bottom:14px; }
+  .sun-mark { width:38px; height:38px; flex-basis:38px; }
+  .eyebrow { font-size:7px; }
+  h1 { font-size:25px; }
+  .topbar-right { gap:8px; }
+  .edition-label { display:none; }
+  .icon-button { padding:8px 10px; font-size:10px; }
+  .intro-row { display:block; padding:17px 2px 14px; }
+  .intro-row h2 { font-size:29px; }
+  .intro-copy { max-width:100%; font-size:10px; }
+  .stats { margin-top:14px; justify-content:flex-start; }
+  .stat { min-width:63px; padding:0 10px; }
+  .stat strong { font-size:19px; }
+  .game-toolbar { flex-wrap:wrap; padding:9px; }
+  .toolbar-group { gap:5px; }
+  .toolbar-right { width:100%; justify-content:space-between; }
+  .toolbar-group:first-child { width:100%; }
+  .toolbar-group:first-child .action-button:first-child { flex:1; }
+  .action-button { min-height:32px; padding:0 9px; font-size:9px; }
+  .table-wrap { padding:18px 8px 13px; min-height:370px; }
+  .upper-row,.tableau-row { gap:4px; }
+  .upper-row { min-height:calc(var(--card-h) + 12px); }
+  .tableau-row { min-height:calc(var(--card-h) + 150px); margin-top:4px; }
+  .table-ornament { display:none; }
+  .table-caption { margin-top:10px; font-size:6px; }
+  .game-footer { align-items:flex-start; flex-direction:column; gap:5px; padding:9px 12px; }
+  .message-line { font-size:9px; }
+  .footer-note { font-size:8px; }
+  .page-footer { flex-direction:column; align-items:flex-start; font-size:7px; }
+}
+@media (max-width: 410px) {
+  :root { --card-w: clamp(38px, 10.25vw, 44px); }
+  .app-shell { width:calc(100% - 14px); }
+  .sun-mark { width:33px; height:33px; flex-basis:33px; }
+  h1 { font-size:22px; }
+  .icon-button span { display:none; }
+  .toolbar-right .action-button span { display:none; }
+  .action-button { padding:0 7px; }
+  .stat { min-width:58px; }
+  .card-art { inset:17px 3px 15px; }
+  .emblem-svg { padding:3%; }
+  .card-caption { left:4px; right:4px; bottom:17px; font-size:4px; }
+  .card-corner { top:4px; left:4px; }
+  .card-corner.bottom { right:4px; bottom:4px; }
+  .rules-grid { grid-template-columns:1fr; }
+}
+.stock-slot.hint-card .playing-card,.stock-slot.hint-card .stock-empty { outline:3px solid #fff1a6; outline-offset:2px; box-shadow:0 0 18px rgba(255,224,131,.42); }
+.foundation-slot.hint-target { outline:2px solid rgba(255,232,158,.85); outline-offset:3px; box-shadow:0 0 16px rgba(255,224,131,.22); }
+.tableau-column.hint-target { background:rgba(255,230,154,.055); box-shadow:0 0 0 1px rgba(255,232,158,.35),0 0 15px rgba(255,224,131,.12); }
+
+
+/* Adaptive layouts: keep all seven Solitaire columns visible at every width. */
+.app-shell,
+.game-panel,
+.table-wrap { min-width: 0; }
+
+@media (min-width: 1200px) {
+  :root { --card-w: clamp(86px, 7vw, 96px); }
+  .app-shell { width: min(1180px, calc(100% - 64px)); }
+  .table-wrap { padding-left: clamp(24px, 3vw, 38px); padding-right: clamp(24px, 3vw, 38px); }
+  .game-toolbar { min-height: 64px; }
+  .action-button { min-height: 38px; font-size: 11px; }
+}
+
+@media (max-width: 760px) {
+  :root { --card-w: clamp(36px, calc((100vw - 68px) / 7), 86px); }
+  .app-shell { width: calc(100% - 24px); padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .topbar { align-items: center; gap: 8px; }
+  .brand-lockup { min-width: 0; gap: 9px; }
+  .brand-lockup > div:last-child { min-width: 0; }
+  h1 { font-size: clamp(20px, 4.2vw, 25px); white-space: nowrap; }
+  .topbar-right { flex: 0 0 auto; }
+  .intro-row h2 { font-size: clamp(24px, 5.4vw, 29px); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .stat { min-width: 0; padding: 0 8px; }
+  .stat strong { font-size: clamp(17px, 3.5vw, 20px); }
+  .game-toolbar { gap: 8px; }
+  .toolbar-group { min-width: 0; }
+  .action-button { min-height: 40px; padding-inline: 10px; font-size: 10px; }
+  .draw-switch { height: 40px; }
+  .switch-choice { width: 30px; height: 30px; }
+  .table-wrap { padding: 16px 8px 13px; min-height: 0; }
+  .upper-row,.tableau-row { grid-template-columns: repeat(7, minmax(0, var(--card-w))); gap: clamp(3px, .8vw, 7px); }
+  .upper-row { min-height: calc(var(--card-h) + 12px); }
+  .tableau-row { min-height: calc(var(--card-h) + 150px); margin-top: 5px; }
+  .playing-card { border-radius: 6px; }
+  .playing-card::before { inset: 2px; }
+  .card-art { inset: 17% 3px 16%; }
+  .emblem-svg { padding:2%; }
+  .card-caption { left: 3px; right: 3px; bottom: 16%; font-size: clamp(4px, 1.05vw, 5.5px); letter-spacing: .04em; }
+  .card-corner { top: 4px; left: 4px; font-size: clamp(7px, 1.8vw, 10px); }
+  .card-corner .corner-suit { font-size: clamp(7px, 1.7vw, 9px); }
+  .card-corner.bottom { right: 4px; bottom: 4px; }
+  .card-back .back-corner.a { top: 6px; left: 6px; }
+  .card-back .back-corner.b { bottom: 6px; right: 6px; }
+  .table-caption { margin-top: 12px; }
+  .game-footer { gap: 7px; }
+  .message-line { font-size: 10px; line-height: 1.45; }
+  .footer-note { white-space: normal; line-height: 1.4; }
+  .page-footer { gap: 6px; line-height: 1.5; }
+}
+
+@media (max-width: 560px) {
+  .topbar-right { gap: 6px; }
+  .icon-button { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 14px; }
+  .icon-button span { display: none; }
+  .edition-label { display: none; }
+  .toolbar-right { gap: 5px; }
+  .toolbar-right .action-button { min-width: 38px; padding-inline: 7px; }
+  .toolbar-right .action-button span { display: none; }
+  .draw-switch { padding-left: 7px; }
+  .switch-label { font-size: 7px; }
+  .page-footer span:last-child { display: none; }
+  .modal-backdrop { padding: 10px; }
+  .modal { max-height: 88dvh; padding: 25px 18px 22px; border-radius: 13px; }
+  .modal h2 { font-size: 29px; }
+}
+
+@media (max-width: 360px) {
+  .app-shell { width: calc(100% - 14px); }
+  .sun-mark { width: 30px; height: 30px; flex-basis: 30px; }
+  h1 { font-size: 19px; }
+  .eyebrow { font-size: 6px; letter-spacing: .16em; }
+  .intro-row h2 { font-size: 23px; }
+  .intro-copy { font-size: 9px; }
+  .stat { padding-inline: 5px; }
+  .stat-label { font-size: 7px; }
+  .action-button { padding-inline: 7px; font-size: 9px; }
+  .table-wrap { padding-inline: 6px; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .app-shell { padding-top: 8px; }
+  .topbar { padding-bottom: 8px; }
+  .intro-row { padding: 9px 2px 8px; }
+  .intro-copy { display: none; }
+  .intro-row h2 { font-size: 23px; }
+  .stats { margin-top: 7px; }
+  .game-toolbar { padding-block: 7px; }
+  .table-wrap { padding-top: 12px; }
+  .table-caption { margin-top: 8px; }
+}
+
+@media (pointer: coarse) {
+  .playing-card { cursor: grab; -webkit-user-drag: none; }
+  .action-button,.icon-button,.switch-choice,.modal-close { touch-action: manipulation; }
+}
+/* Custom pointer dragging works with both mouse and touchscreen browsers. */
+.drag-ghost {
+  position: fixed; z-index: 99999; left: 0; top: 0; width: var(--card-w); height: var(--card-h);
+  pointer-events: none; will-change: transform; transform: rotate(2deg) scale(1.045);
+  filter: drop-shadow(0 14px 16px rgba(0,0,0,.48)); opacity: .98;
+}
+.drag-ghost .playing-card {
+  position: relative !important; left: auto !important; top: auto !important; width: 100%; height: 100%;
+  pointer-events: none; cursor: grabbing; transform: none !important; opacity: 1 !important;
+}
+.drag-ghost .drag-count {
+  position: absolute; right: -9px; bottom: -9px; min-width: 23px; height: 23px; padding: 0 6px;
+  display: grid; place-items: center; border: 1px solid #f4dfaa; border-radius: 999px;
+  color: #102b24; background: #ecd8a4; box-shadow: 0 3px 9px rgba(0,0,0,.35);
+  font: 800 11px Manrope, Arial, sans-serif;
+}
+.playing-card.dragging-source { opacity: .3 !important; }
+.tableau-column.drop-hover { outline: 2px solid #ecd8a4; outline-offset: 2px; background: rgba(236,216,164,.07); }
+.foundation-slot.drop-hover { outline: 2px solid #ecd8a4; outline-offset: 3px; background: rgba(236,216,164,.09); }
+body.is-card-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+body.is-card-dragging * { cursor: grabbing !important; }
+
+    .noscript-warning { margin:12px auto; width:min(720px,calc(100% - 24px)); padding:14px 16px; border:1px solid #d5b36b; border-radius:10px; color:#f6e6c5; background:#102b24; font:14px/1.5 Arial,sans-serif; }
+
+
+/* Theme selector and adaptive multi-palette styling. */
+:root[data-theme="classic-green"] {
+  --theme-page-bg: radial-gradient(ellipse at 50% -12%, rgba(52,135,82,.30), transparent 48%), linear-gradient(135deg,#071b12 0%,#0c2a1a 52%,#06170f 100%);
+  --theme-panel-bg: linear-gradient(180deg,rgba(4,28,15,.82),rgba(5,22,12,.92));
+  --theme-table-bg: radial-gradient(ellipse at 50% 0%,rgba(99,176,104,.22),transparent 58%), repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px),linear-gradient(145deg,#16713e,#0d6335 50%,#09512d);
+  --theme-border: rgba(199,224,191,.30);
+  --theme-accent: #b9e0ad;
+  --theme-accent-light: #e5f4d9;
+  --theme-text: #f3f7ed;
+  --theme-muted: #c0d3c1;
+  --theme-button-bg: rgba(255,255,255,.055);
+  --theme-button-border: rgba(205,232,197,.30);
+  --theme-button-text: #edf6e9;
+  --theme-primary-bg: linear-gradient(135deg,#d8efc2,#93c77e);
+  --theme-primary-text: #17341e;
+  --theme-switch-active: #b7e39d;
+  --theme-cardback: repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.12) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(255,255,255,.10) 6px 7px),radial-gradient(circle at center,rgba(255,255,255,.18),transparent 45%),linear-gradient(135deg,#25864e,#0b4b2b);
+}
+:root[data-theme="highland-emerald"] {
+  --theme-page-bg: radial-gradient(ellipse at 50% -12%,rgba(64,105,77,.42),transparent 48%),radial-gradient(ellipse at 8% 88%,rgba(26,73,55,.28),transparent 35%),linear-gradient(135deg,#0d271f 0%,#102e25 52%,#0b211b 100%);
+  --theme-panel-bg: linear-gradient(180deg,rgba(8,27,21,.55),rgba(6,22,17,.7));
+  --theme-table-bg: radial-gradient(ellipse at 50% 0%,rgba(65,107,74,.24),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.009) 0 1px,transparent 1px 5px),linear-gradient(145deg,#15382d,#102e25 50%,#0d2a22);
+  --theme-border: rgba(213,179,107,.36);
+  --theme-accent: #d5b36b;
+  --theme-accent-light: #ecd8a4;
+  --theme-text: #f4ecd9;
+  --theme-muted: #b8c7bb;
+  --theme-button-bg: rgba(255,255,255,.035);
+  --theme-button-border: rgba(213,179,107,.26);
+  --theme-button-text: #e9e0cc;
+  --theme-primary-bg: linear-gradient(135deg,#e7d19a,#caa85c);
+  --theme-primary-text: #1c2c23;
+  --theme-switch-active: #d7bb7d;
+  --theme-cardback: repeating-linear-gradient(45deg,transparent 0 6px,rgba(228,203,145,.12) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(228,203,145,.1) 6px 7px),radial-gradient(circle at center,rgba(206,171,93,.23),transparent 45%),linear-gradient(135deg,#164333,#0b2c23);
+}
+:root[data-theme="royal-burgundy"] {
+  --theme-page-bg: radial-gradient(ellipse at 50% -8%,rgba(153,63,74,.28),transparent 48%),linear-gradient(135deg,#1b0b13 0%,#35121e 54%,#180a11 100%);
+  --theme-panel-bg: linear-gradient(180deg,rgba(43,12,23,.78),rgba(25,8,16,.9));
+  --theme-table-bg: radial-gradient(ellipse at 50% 0%,rgba(178,74,83,.25),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px),linear-gradient(145deg,#672538,#4b192b 52%,#351322);
+  --theme-border: rgba(226,174,151,.34);
+  --theme-accent: #e3b58e;
+  --theme-accent-light: #f5d9b5;
+  --theme-text: #faeee8;
+  --theme-muted: #d7bfc0;
+  --theme-button-bg: rgba(255,255,255,.045);
+  --theme-button-border: rgba(226,174,151,.28);
+  --theme-button-text: #f6e8e5;
+  --theme-primary-bg: linear-gradient(135deg,#f0d2a7,#c98c69);
+  --theme-primary-text: #3d1721;
+  --theme-switch-active: #edc69d;
+  --theme-cardback: repeating-linear-gradient(45deg,transparent 0 6px,rgba(246,216,182,.13) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(246,216,182,.10) 6px 7px),radial-gradient(circle at center,rgba(240,190,150,.24),transparent 45%),linear-gradient(135deg,#8a3449,#3d1425);
+}
+:root[data-theme="midnight-blue"] {
+  --theme-page-bg: radial-gradient(ellipse at 50% -10%,rgba(68,111,172,.32),transparent 48%),linear-gradient(135deg,#071322 0%,#10243d 52%,#081322 100%);
+  --theme-panel-bg: linear-gradient(180deg,rgba(8,24,43,.76),rgba(5,16,31,.9));
+  --theme-table-bg: radial-gradient(ellipse at 50% 0%,rgba(93,137,193,.24),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px),linear-gradient(145deg,#1b436b,#153553 52%,#102a47);
+  --theme-border: rgba(151,190,228,.34);
+  --theme-accent: #a8c9ee;
+  --theme-accent-light: #d7e9fb;
+  --theme-text: #edf4fc;
+  --theme-muted: #bacbdd;
+  --theme-button-bg: rgba(255,255,255,.045);
+  --theme-button-border: rgba(151,190,228,.28);
+  --theme-button-text: #e8f1fb;
+  --theme-primary-bg: linear-gradient(135deg,#d1e4f8,#83acd8);
+  --theme-primary-text: #102a47;
+  --theme-switch-active: #b7d4f3;
+  --theme-cardback: repeating-linear-gradient(45deg,transparent 0 6px,rgba(220,237,255,.13) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(220,237,255,.10) 6px 7px),radial-gradient(circle at center,rgba(153,193,238,.22),transparent 45%),linear-gradient(135deg,#285b8d,#102b4a);
+}
+:root[data-theme="desert-sand"] {
+  --theme-page-bg: radial-gradient(ellipse at 50% -10%,rgba(190,139,80,.28),transparent 48%),linear-gradient(135deg,#21180f 0%,#3b2b1d 54%,#20160e 100%);
+  --theme-panel-bg: linear-gradient(180deg,rgba(47,33,21,.82),rgba(30,20,13,.93));
+  --theme-table-bg: radial-gradient(ellipse at 50% 0%,rgba(202,157,98,.24),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.013) 0 1px,transparent 1px 5px),linear-gradient(145deg,#765331,#5f4128 52%,#4a321f);
+  --theme-border: rgba(226,190,140,.34);
+  --theme-accent: #e7c48f;
+  --theme-accent-light: #f6e1bd;
+  --theme-text: #fff5e7;
+  --theme-muted: #dfcdb7;
+  --theme-button-bg: rgba(255,255,255,.045);
+  --theme-button-border: rgba(226,190,140,.28);
+  --theme-button-text: #f8eddd;
+  --theme-primary-bg: linear-gradient(135deg,#f4dfb8,#c99b62);
+  --theme-primary-text: #422d1b;
+  --theme-switch-active: #ebc991;
+  --theme-cardback: repeating-linear-gradient(45deg,transparent 0 6px,rgba(250,225,189,.13) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(250,225,189,.10) 6px 7px),radial-gradient(circle at center,rgba(240,194,130,.23),transparent 45%),linear-gradient(135deg,#986a3d,#4d321e);
+}
+:root[data-theme="plum-twilight"] {
+  --theme-page-bg: radial-gradient(ellipse at 50% -10%,rgba(133,94,164,.3),transparent 48%),linear-gradient(135deg,#170f23 0%,#2c1b3e 54%,#130e20 100%);
+  --theme-panel-bg: linear-gradient(180deg,rgba(39,24,55,.8),rgba(22,14,34,.92));
+  --theme-table-bg: radial-gradient(ellipse at 50% 0%,rgba(151,113,179,.24),transparent 58%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px),linear-gradient(145deg,#55376c,#3d2855 52%,#2b1c40);
+  --theme-border: rgba(208,177,229,.34);
+  --theme-accent: #d1b1e8;
+  --theme-accent-light: #ead8f7;
+  --theme-text: #f8f0fc;
+  --theme-muted: #d1c3dc;
+  --theme-button-bg: rgba(255,255,255,.045);
+  --theme-button-border: rgba(208,177,229,.28);
+  --theme-button-text: #f1e8f7;
+  --theme-primary-bg: linear-gradient(135deg,#e8d6f5,#b794d4);
+  --theme-primary-text: #30203f;
+  --theme-switch-active: #dec5f0;
+  --theme-cardback: repeating-linear-gradient(45deg,transparent 0 6px,rgba(234,216,247,.13) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(234,216,247,.10) 6px 7px),radial-gradient(circle at center,rgba(199,159,225,.23),transparent 45%),linear-gradient(135deg,#684b83,#302044);
+}
+
+:root[data-theme] body { background:var(--theme-page-bg); color:var(--theme-text); }
+:root[data-theme] .topbar { border-color:var(--theme-border); }
+:root[data-theme] h1,
+:root[data-theme] .intro-row h2,
+:root[data-theme] .modal h2 { color:var(--theme-text); }
+:root[data-theme] .eyebrow,
+:root[data-theme] .kicker,
+:root[data-theme] .modal-kicker { color:var(--theme-accent); }
+:root[data-theme] .edition-label,
+:root[data-theme] .intro-copy,
+:root[data-theme] .stat-label,
+:root[data-theme] .footer-note,
+:root[data-theme] .page-footer { color:var(--theme-muted); }
+:root[data-theme] .stat strong { color:var(--theme-text); }
+:root[data-theme] .best-stat strong { color:var(--theme-accent); }
+:root[data-theme] .game-panel { border-color:var(--theme-border); background:var(--theme-panel-bg); }
+:root[data-theme] .game-toolbar,
+:root[data-theme] .game-footer { border-color:var(--theme-border); background:rgba(255,255,255,.025); }
+:root[data-theme] .table-wrap { background:var(--theme-table-bg); }
+:root[data-theme] .table-wrap::before { border-color:var(--theme-border); }
+:root[data-theme] .table-ornament,
+:root[data-theme] .table-caption,
+:root[data-theme] .table-caption span { color:color-mix(in srgb,var(--theme-accent) 45%,transparent); }
+:root[data-theme] .message-line { color:var(--theme-muted); }
+:root[data-theme] .mini-sun { color:var(--theme-accent); }
+:root[data-theme] .action-button,
+:root[data-theme] .icon-button { color:var(--theme-button-text); background:var(--theme-button-bg); border-color:var(--theme-button-border); }
+:root[data-theme] .action-button.primary { color:var(--theme-primary-text); background:var(--theme-primary-bg); border-color:var(--theme-accent); }
+:root[data-theme] .switch-choice { color:var(--theme-muted); }
+:root[data-theme] .switch-choice.active { color:var(--theme-primary-text); background:var(--theme-switch-active); }
+:root[data-theme] .draw-switch { color:var(--theme-muted); border-color:var(--theme-button-border); }
+:root[data-theme] .card-back { background:var(--theme-cardback); border-color:var(--theme-accent); }
+:root[data-theme] .card-back::before { border-color:var(--theme-accent-light); }
+:root[data-theme] .card-back .back-frame { border-color:color-mix(in srgb,var(--theme-accent-light) 58%,transparent); }
+:root[data-theme] .card-back .back-sun,
+:root[data-theme] .card-back .back-corner { color:var(--theme-accent-light); border-color:var(--theme-accent-light); }
+:root[data-theme] .modal { border-color:var(--theme-border); background:var(--theme-panel-bg); color:var(--theme-text); }
+:root[data-theme] .modal-close { color:var(--theme-text); border-color:var(--theme-border); }
+:root[data-theme] .modal-content,
+:root[data-theme] .modal-content span { color:var(--theme-muted); }
+:root[data-theme] kbd { border-color:var(--theme-border); color:var(--theme-accent); }
+.theme-control { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:3px 8px 3px 10px; border:1px solid var(--theme-button-border,rgba(213,179,107,.26)); border-radius:8px; background:var(--theme-button-bg,rgba(255,255,255,.035)); color:var(--theme-muted,#b8c7bb); }
+.theme-control-label { font-size:8px; letter-spacing:.14em; font-weight:800; }
+.theme-select { min-width:112px; max-width:150px; border:0; outline:0; padding:5px 19px 5px 3px; color:var(--theme-text,#f4ecd9); background:transparent; font:700 10px Manrope,Arial,sans-serif; cursor:pointer; }
+.theme-select option { color:#18231c; background:#f5f0e5; }
+.fullscreen-button { white-space:nowrap; }
+:root[data-theme] .sun-mark { color:var(--theme-accent); }
+
+/* Native browser fullscreen where supported, with an in-page fallback. */
+:root:fullscreen { background:var(--theme-page-bg); overflow:auto; }
+:root:fullscreen .app-shell { width:min(1540px,calc(100% - 38px)); padding-top:14px; padding-bottom:14px; }
+:root:fullscreen .intro-row { padding-top:14px; padding-bottom:14px; }
+:root:fullscreen .table-wrap { min-height:calc(100dvh - 280px); }
+body.pseudo-fullscreen { position:fixed; inset:0; z-index:99998; width:100%; height:100dvh; overflow:auto; overscroll-behavior:contain; }
+body.pseudo-fullscreen .app-shell { width:min(1540px,calc(100% - 28px)); min-height:100%; padding-top:12px; padding-bottom:12px; }
+body.pseudo-fullscreen .table-wrap { min-height:calc(100dvh - 280px); }
+@media (max-width:760px) {
+  .theme-control { flex:1 0 100%; justify-content:space-between; min-height:38px; }
+  .theme-select { flex:1; max-width:none; text-align:right; }
+  .fullscreen-button { min-width:38px; }
+  :root:fullscreen .app-shell, body.pseudo-fullscreen .app-shell { width:calc(100% - 14px); padding-top:max(8px,env(safe-area-inset-top)); }
+  :root:fullscreen .table-wrap, body.pseudo-fullscreen .table-wrap { min-height:calc(100dvh - 205px); }
+}
+@media (max-height:650px) and (orientation:landscape) {
+  :root:fullscreen .intro-row, body.pseudo-fullscreen .intro-row { padding-block:6px; }
+  :root:fullscreen .intro-copy, body.pseudo-fullscreen .intro-copy { display:none; }
+  :root:fullscreen .table-wrap, body.pseudo-fullscreen .table-wrap { min-height:calc(100dvh - 150px); }
+}
+
+  
+
+/* Phone-first fullscreen layout: portrait is a first-class layout, not a squeezed desktop. */
+.fullscreen-top-button { white-space: nowrap; }
+.game-toolbar .fullscreen-button { display: none; }
+:root:fullscreen {
+  width: 100%; height: 100%; min-height: 100%; overflow: hidden;
+  background: var(--theme-page-bg, #091d18);
+}
+:root:fullscreen body { width: 100%; height: 100%; min-height: 0; margin: 0; overflow: hidden; }
+:root:fullscreen .app-shell,
+body.pseudo-fullscreen { position: fixed; inset: 0; width: 100%; height: var(--viewport-height, 100dvh); overflow: hidden; overscroll-behavior: none; }
+body.pseudo-fullscreen .app-shell {
+  position: fixed; inset: 0; z-index: 1;
+  width: 100%; max-width: none; height: var(--viewport-height, 100dvh); min-height: 0;
+  margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex; flex-direction: column; gap: 0; overflow: hidden;
+}
+:root:fullscreen .game-panel,
+body.pseudo-fullscreen .game-panel {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  width: 100%; border-radius: 0; overflow: hidden;
+}
+:root:fullscreen .game-toolbar,
+body.pseudo-fullscreen .game-toolbar {
+  flex: 0 0 auto; min-height: 0; padding: 8px 10px; gap: 7px;
+}
+:root:fullscreen .table-wrap,
+body.pseudo-fullscreen .table-wrap {
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  padding: 12px clamp(6px, 1.6vw, 18px) 10px;
+}
+:root:fullscreen .game-footer,
+body.pseudo-fullscreen .game-footer { display: none; }
+:root:fullscreen .table-caption,
+body.pseudo-fullscreen .table-caption { margin-top: 12px; padding-bottom: 2px; }
+:root:fullscreen .game-toolbar .fullscreen-button,
+body.pseudo-fullscreen .game-toolbar .fullscreen-button { display: inline-flex; }
+
+@media (min-width: 1000px) { :root { --card-h: 123px; } }
+@media (min-width: 1200px) { :root { --card-h: clamp(123px, 10.01vw, 137px); } }
+
+@media (max-width: 760px), (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  :root { --card-w: clamp(36px, calc((100vw - 52px) / 7), 86px); --card-h: clamp(52px, calc((100vw - 52px) / 4.895), 123px); }
+  .app-shell { width: calc(100% - 14px); }
+  .topbar { gap: 5px; }
+  .brand-lockup { gap: 6px; }
+  .brand-lockup > div:last-child { min-width: 0; }
+  h1 { font-size: clamp(16px, 4.8vw, 23px); letter-spacing: 0; }
+  .sun-mark { width: 32px; height: 32px; flex-basis: 32px; }
+  .topbar-right { gap: 4px; }
+  .icon-button { width: 34px; min-width: 34px; height: 36px; padding: 0; justify-content: center; font-size: 14px; }
+  .icon-button span { display: none; }
+  .edition-label { display: none; }
+  .fullscreen-top-button { display: inline-flex; }
+}
+
+@media (max-width: 760px), (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  :root:fullscreen .app-shell,
+  body.pseudo-fullscreen .app-shell { width: 100%; }
+  :root:fullscreen .topbar,
+  body.pseudo-fullscreen .topbar,
+  :root:fullscreen .intro-row,
+  body.pseudo-fullscreen .intro-row,
+  :root:fullscreen .page-footer,
+  body.pseudo-fullscreen .page-footer { display: none; }
+  :root:fullscreen .game-toolbar,
+  body.pseudo-fullscreen .game-toolbar {
+    display: block; padding: max(6px, env(safe-area-inset-top)) 8px 7px;
+  }
+  :root:fullscreen .toolbar-group:first-child,
+  body.pseudo-fullscreen .toolbar-group:first-child { width: auto; display: flex; }
+  :root:fullscreen .toolbar-group:first-child .action-button,
+  body.pseudo-fullscreen .toolbar-group:first-child .action-button { min-height: 33px; padding-inline: 9px; font-size: 9px; }
+  :root:fullscreen .toolbar-right,
+  body.pseudo-fullscreen .toolbar-right {
+    width: 100%; margin-top: 6px; display: flex; flex-wrap: nowrap; align-items: center;
+    justify-content: flex-start; gap: 4px;
+  }
+  :root:fullscreen .toolbar-right .action-button,
+  body.pseudo-fullscreen .toolbar-right .action-button {
+    flex: 0 0 33px; width: 33px; min-width: 33px; min-height: 34px;
+    padding: 0; font-size: 14px;
+  }
+  :root:fullscreen .toolbar-right .action-button span,
+  body.pseudo-fullscreen .toolbar-right .action-button span { display: none; }
+  :root:fullscreen .draw-switch,
+  body.pseudo-fullscreen .draw-switch { flex: 0 0 auto; height: 34px; padding: 2px 4px 2px 6px; }
+  :root:fullscreen .switch-label,
+  body.pseudo-fullscreen .switch-label { font-size: 7px; }
+  :root:fullscreen .switch-choice,
+  body.pseudo-fullscreen .switch-choice { width: 23px; height: 27px; }
+  :root:fullscreen .theme-control,
+  body.pseudo-fullscreen .theme-control {
+    flex: 1 1 55px; min-width: 55px; width: auto; min-height: 34px; height: 34px;
+    padding: 2px 4px; justify-content: stretch;
+  }
+  :root:fullscreen .theme-control-label,
+  body.pseudo-fullscreen .theme-control-label { display: none; }
+  :root:fullscreen .theme-select,
+  body.pseudo-fullscreen .theme-select { min-width: 0; max-width: none; width: 100%; padding: 4px 14px 4px 3px; font-size: 9px; }
+  :root:fullscreen .fullscreen-button,
+  body.pseudo-fullscreen .fullscreen-button { display: inline-flex; }
+  :root:fullscreen .table-wrap,
+  body.pseudo-fullscreen .table-wrap {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 10px 6px max(8px, env(safe-area-inset-bottom));
+    min-height: 0; overflow: auto;
+  }
+  :root:fullscreen .upper-row,
+  body.pseudo-fullscreen .upper-row { min-height: calc(var(--card-h) + 8px); gap: 3px; }
+  :root:fullscreen .tableau-row,
+  body.pseudo-fullscreen .tableau-row { min-height: calc(var(--card-h) + 100px); margin-top: 5px; gap: 3px; }
+  :root:fullscreen .table-caption,
+  body.pseudo-fullscreen .table-caption { margin-top: 10px; font-size: 6px; }
+}
+
+@media (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  :root { --card-w: clamp(42px, calc((100vh - 70px) / 5), 70px); --card-h: clamp(60px, calc((100vh - 70px) / 3.497), 100px); }
+}
+
+@media (max-width: 380px) {
+  :root { --card-w: clamp(34px, calc((100vw - 48px) / 7), 48px); --card-h: clamp(49px, calc((100vw - 48px) / 4.895), 69px); }
+  .topbar { gap: 3px; }
+  .brand-lockup { gap: 4px; }
+  .sun-mark { width: 28px; height: 28px; flex-basis: 28px; }
+  h1 { font-size: clamp(15px, 4.7vw, 18px); }
+  .eyebrow { font-size: 5.5px; letter-spacing: .13em; }
+  .topbar-right { gap: 3px; }
+  .icon-button { width: 32px; min-width: 32px; height: 34px; }
+}
+
+  
+
+/* Final responsive polish: keep the theme selector inside the phone toolbar,
+   and make fullscreen a board-first mode with a compact card scale. */
+@media (max-width: 760px) {
+  .game-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 8px;
+  }
+  .game-toolbar > .toolbar-group:first-child {
+    display: flex;
+    width: 100%;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  .game-toolbar > .toolbar-group:first-child #newGameBtn { flex: 1 1 auto; }
+  .game-toolbar > .toolbar-group:first-child #restartBtn { flex: 0 0 auto; }
+  .game-toolbar > .toolbar-right {
+    display: grid;
+    grid-template-columns: minmax(88px, auto) 35px 35px 35px minmax(72px, 1fr);
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .game-toolbar .draw-switch {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    height: 38px;
+    padding-inline: 6px;
+  }
+  .game-toolbar .switch-label,
+  .game-toolbar .theme-control-label { display: none; }
+  .game-toolbar .switch-choice { width: 27px; height: 29px; }
+  .game-toolbar .toolbar-right > .action-button {
+    width: 35px;
+    min-width: 35px;
+    min-height: 38px;
+    padding: 0;
+    font-size: 14px;
+  }
+  .game-toolbar .theme-control {
+    display: flex;
+    flex: initial;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 38px;
+    height: 38px;
+    padding: 2px 7px;
+    justify-content: stretch;
+    overflow: hidden;
+  }
+  .game-toolbar .theme-select {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 14px 4px 2px;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Fullscreen is deliberately simplified on every screen size: no brand copy,
+   description, New game or Restart buttons competing with the board. */
+:root:fullscreen {
+  --card-w: clamp(36px, min(calc((100vw - 82px) / 7), calc((var(--viewport-height, 100dvh) - 145px) / 4.8)), 80px);
+  --card-h: clamp(52px, min(calc((100vw - 82px) / 4.895), calc((var(--viewport-height, 100dvh) - 205px) / 3.35)), 114px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+body.pseudo-fullscreen {
+  --card-w: clamp(36px, min(calc((100vw - 82px) / 7), calc((var(--viewport-height, 100dvh) - 145px) / 4.8)), 80px);
+  --card-h: clamp(52px, min(calc((100vw - 82px) / 4.895), calc((var(--viewport-height, 100dvh) - 205px) / 3.35)), 114px);
+}
+:root:fullscreen body { width: 100%; height: 100%; min-height: 0; margin: 0; overflow: hidden; }
+:root:fullscreen .app-shell,
+body.pseudo-fullscreen .app-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--viewport-height, 100dvh);
+  min-height: 0;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+}
+:root:fullscreen .topbar,
+body.pseudo-fullscreen .topbar,
+:root:fullscreen .intro-row,
+body.pseudo-fullscreen .intro-row,
+:root:fullscreen .page-footer,
+body.pseudo-fullscreen .page-footer { display: none !important; }
+:root:fullscreen .game-panel,
+body.pseudo-fullscreen .game-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+:root:fullscreen .game-toolbar,
+body.pseudo-fullscreen .game-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 8px;
+  gap: 0;
+}
+:root:fullscreen .game-toolbar > .toolbar-group:first-child,
+body.pseudo-fullscreen .game-toolbar > .toolbar-group:first-child { display: none !important; }
+:root:fullscreen .game-toolbar > .toolbar-right,
+body.pseudo-fullscreen .game-toolbar > .toolbar-right {
+  display: grid;
+  grid-template-columns: minmax(86px, auto) 36px 36px 36px minmax(100px, 1fr) 38px;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+:root:fullscreen .game-toolbar .draw-switch,
+body.pseudo-fullscreen .game-toolbar .draw-switch {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 2px 5px;
+  justify-content: space-between;
+}
+:root:fullscreen .game-toolbar .switch-label,
+body.pseudo-fullscreen .game-toolbar .switch-label,
+:root:fullscreen .game-toolbar .theme-control-label,
+body.pseudo-fullscreen .game-toolbar .theme-control-label { display: none !important; }
+:root:fullscreen .game-toolbar .switch-choice,
+body.pseudo-fullscreen .game-toolbar .switch-choice { width: 25px; height: 28px; }
+:root:fullscreen .game-toolbar .toolbar-right > .action-button,
+body.pseudo-fullscreen .game-toolbar .toolbar-right > .action-button {
+  display: inline-flex;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  justify-content: center;
+  font-size: 14px;
+}
+:root:fullscreen .game-toolbar .toolbar-right > .action-button span,
+body.pseudo-fullscreen .game-toolbar .toolbar-right > .action-button span { display: none !important; }
+:root:fullscreen .game-toolbar .theme-control,
+body.pseudo-fullscreen .game-toolbar .theme-control {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 36px;
+  min-height: 36px;
+  padding: 2px 6px;
+  overflow: hidden;
+}
+:root:fullscreen .game-toolbar .theme-select,
+body.pseudo-fullscreen .game-toolbar .theme-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 12px 3px 2px;
+  font-size: 9px;
+  text-overflow: ellipsis;
+}
+:root:fullscreen .game-toolbar .fullscreen-button,
+body.pseudo-fullscreen .game-toolbar .fullscreen-button { display: inline-flex !important; }
+:root:fullscreen .table-wrap,
+body.pseudo-fullscreen .table-wrap {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  padding: 8px clamp(5px, 1vw, 14px) max(5px, env(safe-area-inset-bottom));
+}
+:root:fullscreen .table-wrap::before,
+body.pseudo-fullscreen .table-wrap::before { inset: 5px; }
+:root:fullscreen .upper-row,
+body.pseudo-fullscreen .upper-row {
+  min-height: calc(var(--card-h) + 7px);
+  gap: 3px;
+}
+:root:fullscreen .tableau-row,
+body.pseudo-fullscreen .tableau-row {
+  min-height: calc(var(--card-h) + 100px);
+  margin-top: 4px;
+  gap: 3px;
+}
+:root:fullscreen .playing-card,
+body.pseudo-fullscreen .playing-card { border-radius: 5px; }
+:root:fullscreen .table-caption,
+body.pseudo-fullscreen .table-caption,
+:root:fullscreen .game-footer,
+body.pseudo-fullscreen .game-footer { display: none !important; }
+
+/* Narrow-phone fullscreen: slightly tighter toolbar, but keep the theme picker usable. */
+@media (max-width: 430px) {
+  :root:fullscreen .game-toolbar > .toolbar-right,
+  body.pseudo-fullscreen .game-toolbar > .toolbar-right {
+    grid-template-columns: minmax(76px, auto) 32px 32px 32px minmax(68px, 1fr) 34px;
+    gap: 4px;
+  }
+  :root:fullscreen .game-toolbar .toolbar-right > .action-button,
+  body.pseudo-fullscreen .game-toolbar .toolbar-right > .action-button {
+    width: 32px;
+    min-width: 32px;
+    min-height: 34px;
+  }
+  :root:fullscreen .game-toolbar .fullscreen-button,
+  body.pseudo-fullscreen .game-toolbar .fullscreen-button { width: 34px; min-width: 34px; }
+}
+@media (max-width: 360px) {
+  .game-toolbar > .toolbar-right {
+    grid-template-columns: minmax(78px, auto) 32px 32px 32px minmax(68px, 1fr);
+    gap: 4px;
+  }
+  .game-toolbar .toolbar-right > .action-button { width: 32px; min-width: 32px; }
+  :root:fullscreen .game-toolbar > .toolbar-right,
+  body.pseudo-fullscreen .game-toolbar > .toolbar-right {
+    grid-template-columns: minmax(70px, auto) 30px 30px 30px minmax(62px, 1fr) 32px;
+    gap: 3px;
+  }
+  :root:fullscreen .game-toolbar .toolbar-right > .action-button,
+  body.pseudo-fullscreen .game-toolbar .toolbar-right > .action-button { width: 30px; min-width: 30px; }
+  :root:fullscreen .game-toolbar .fullscreen-button,
+  body.pseudo-fullscreen .game-toolbar .fullscreen-button { width: 32px; min-width: 32px; }
+}
+
+
+/* Artwork framing fix: keep the entire heritage emblem inside the card face.
+   The tighter SVG viewBox removes unused margins; labels sit below the art. */
+.card-art {
+  inset: 17% 7% 24% !important;
+  overflow: hidden;
+}
+.emblem-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0 !important;
+  overflow: visible;
+}
+.card-caption {
+  left: 5px;
+  right: 5px;
+  bottom: 6px !important;
+  color: #806638;
+  font-size: clamp(4px, .48vw, 6px);
+  letter-spacing: .055em;
+  line-height: 1;
+  text-shadow: none;
+}
+:root:fullscreen .card-art,
+body.pseudo-fullscreen .card-art {
+  inset: 16% 7% 24% !important;
+}
+:root:fullscreen .emblem-svg,
+body.pseudo-fullscreen .emblem-svg {
+  padding: 0 !important;
+}
+:root:fullscreen .card-caption,
+body.pseudo-fullscreen .card-caption {
+  bottom: 6px !important;
+  font-size: clamp(4px, .4vw, 5px);
+  letter-spacing: .03em;
+}
+
+
+/* Language picker and full interface localization */
+
+.language-toolbar-button { min-width:34px; padding:0 8px; font-size:14px; }
+:root:fullscreen .language-toolbar-button, body.pseudo-fullscreen .language-toolbar-button { min-width:30px; width:30px; padding:0; }
+
+.language-backdrop { z-index: 1100; }
+.language-modal { width:min(680px,100%); }
+.language-intro { margin:0 0 18px; color:#bccdc1; font-size:12px; line-height:1.6; }
+.language-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.language-choice { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-height:82px; padding:13px 14px; text-align:start; border:1px solid rgba(213,179,107,.24); border-radius:10px; color:#eee5d3; background:rgba(255,255,255,.035); cursor:pointer; transition:.16s ease; }
+.language-choice:hover { border-color:rgba(236,216,164,.72); background:rgba(255,255,255,.08); transform:translateY(-1px); }
+.language-choice.active { border-color:#d5b36b; background:rgba(213,179,107,.12); box-shadow:inset 0 0 0 1px rgba(213,179,107,.18); }
+.language-native { font-size:20px; font-weight:800; line-height:1.3; }
+.language-label { color:#e4d3ae; font-size:11px; font-weight:800; }
+.language-hint { color:#9eb2a4; font-size:9px; }
+.language-check { position:absolute; top:12px; right:13px; color:#e9d39b; font-weight:900; }
+[dir="rtl"] .language-check { right:auto; left:13px; }
+.language-footnote { margin:17px 0 0; color:#9fb2a5; font-size:10px; text-align:center; }
+[dir="rtl"] body { font-family:"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif; }
+[dir="rtl"] .table-wrap, [dir="rtl"] .upper-row, [dir="rtl"] .tableau-row, [dir="rtl"] .playing-card, [dir="rtl"] .table-caption { direction:ltr; }
+[dir="rtl"] .card-caption { direction:rtl; }
+[dir="rtl"] .intro-row, [dir="rtl"] .game-footer, [dir="rtl"] .page-footer { text-align:right; }
+@media (max-width:760px) {
+  .language-choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .language-modal { padding:24px 16px 22px; }
+  .language-choice { min-height:74px; padding:10px 11px; }
+  .language-native { font-size:18px; }
+}
+@media (max-width:410px) {
+  .topbar-right { gap:5px; }
+  .topbar-right .icon-button { padding:7px 8px; }
+  .language-choices { gap:7px; }
+}
+
+
+/* RTL help-dialog refinements: keep the close control clear of the heading,
+   preserve Arabic-script shaping, and isolate Latin keyboard shortcut names. */
+[dir="rtl"] .modal {
+  direction: rtl;
+  text-align: right;
+}
+[dir="rtl"] .modal-close {
+  right: auto;
+  left: 14px;
+}
+[dir="rtl"] .modal-kicker {
+  letter-spacing: normal;
+  margin-left: 42px;
+  line-height: 1.8;
+}
+[dir="rtl"] .modal h2 {
+  margin: 0 0 17px 42px;
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  font-size: clamp(25px, 5vw, 34px);
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+[dir="rtl"] .modal-content {
+  direction: rtl;
+  text-align: right;
+  font-family: "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
+  line-height: 1.95;
+}
+[dir="rtl"] .modal-content h3 {
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+[dir="rtl"] .rules-grid {
+  direction: rtl;
+}
+[dir="rtl"] .rule-tile {
+  direction: rtl;
+  text-align: right;
+  line-height: 1.9;
+}
+[dir="rtl"] .modal-content ul {
+  padding-left: 0;
+  padding-right: 18px;
+}
+.shortcut-token {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  padding: 0 4px;
+  margin: 0 1px;
+  border: 1px solid rgba(213,179,107,.34);
+  border-radius: 4px;
+  color: #f0d99f;
+  font: 700 .88em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+  </style>
+</head>
+<body>
+  <noscript><div class="noscript-warning">This Solitaire game needs JavaScript enabled. Please open this file in Chrome, Firefox, Safari or Edge — not a document preview.</div></noscript>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="sun-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" role="img" aria-label="Sun emblem">
+            <g class="sun-rays">
+              <path d="M50 3v16M50 81v16M3 50h16M81 50h16M16.7 16.7l11.3 11.3M72 72l11.3 11.3M83.3 16.7 72 28M28 72 16.7 83.3" />
+              <path d="M50 8v11M50 81v11M8 50h11M81 50h11M21 21l8 8M71 71l8 8M79 21l-8 8M29 71l-8 8" />
+            </g>
+            <circle cx="50" cy="50" r="27" />
+            <circle cx="50" cy="50" r="20" class="sun-core" />
+          </svg>
+        </div>
+        <div>
+          <div class="eyebrow" id="eyebrowText">A HERITAGE DECK · KURDISTAN</div>
+          <h1 id="brandTitle">Sun of the Mountains</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="edition-label"><span class="live-dot"></span> <span id="editionText">THE KURDISH EDITION</span></span>
+        <button class="icon-button" id="languageBtn" type="button" aria-label="Choose language" title="Choose language">🌐 <span id="languageBtnText">Language</span></button>
+        <button class="icon-button" id="rulesBtn" type="button" aria-label="How to play" title="How to play">? <span id="rulesBtnText">How to play</span></button>
+        <button class="icon-button" id="creditsBtn" type="button" aria-label="Explore Kurdish card symbols" title="Kurdish symbols">✦ <span id="creditsBtnText">Kurdish symbols</span></button>
+        <button class="icon-button fullscreen-top-button" id="fullscreenTopBtn" type="button" title="Enter full screen (F)" aria-label="Enter full screen">⛶ <span id="fullscreenTopBtnText">Full screen</span></button>
+      </div>
+    </header>
+
+    <section class="intro-row">
+      <div>
+        <p class="kicker" id="introKicker">SOLITAIRE · KLONDIKE</p>
+        <h2 id="introTitle">A little patience. A whole world of stories.</h2>
+        <p class="intro-copy" id="introCopy">Play with original Kurdish-inspired emblems: the 21-ray sun, flag, Zagros mountains, citadels, woven motifs and cultural symbols.</p>
+      </div>
+      <div class="stats" aria-label="Game statistics">
+        <div class="stat"><span class="stat-label" id="scoreLabel">SCORE</span><strong id="score">0</strong></div>
+        <div class="stat"><span class="stat-label" id="movesLabel">MOVES</span><strong id="moves">0</strong></div>
+        <div class="stat"><span class="stat-label" id="timeLabel">TIME</span><strong id="timer">00:00</strong></div>
+        <div class="stat best-stat"><span class="stat-label" id="bestLabel">BEST</span><strong id="best">—</strong></div>
+      </div>
+    </section>
+
+    <section class="game-panel" aria-label="Solitaire game">
+      <div class="game-toolbar">
+        <div class="toolbar-group">
+          <button class="action-button primary" id="newGameBtn" type="button"><span class="button-icon">↻</span> <span id="newGameText">New game</span></button>
+          <button class="action-button" id="restartBtn" type="button">Restart</button>
+        </div>
+        <div class="toolbar-group toolbar-right">
+          <div class="draw-switch" role="group" aria-label="Cards drawn from stock">
+            <span class="switch-label" id="drawLabel">DRAW</span>
+            <button type="button" class="switch-choice active" id="drawOneBtn" aria-pressed="true">1</button>
+            <button type="button" class="switch-choice" id="drawThreeBtn" aria-pressed="false">3</button>
+          </div>
+          <button class="action-button" id="undoBtn" type="button" title="Undo (Z)">↶ <span id="undoText">Undo</span></button>
+          <button class="action-button" id="hintBtn" type="button" title="Hint (H)">✧ <span id="hintText">Hint</span></button>
+          <button class="action-button auto-button" id="autoBtn" type="button" title="Move eligible cards to foundations">⇧ <span id="autoText">Auto</span></button>
+          <label class="theme-control" for="themeSelect">
+            <span class="theme-control-label" id="themeLabel">THEME</span>
+            <select class="theme-select" id="themeSelect" aria-label="Choose table theme">
+              <option value="classic-green">Classic Green</option>
+              <option value="highland-emerald">Highland Emerald</option>
+              <option value="royal-burgundy">Royal Burgundy</option>
+              <option value="midnight-blue">Midnight Blue</option>
+              <option value="desert-sand">Desert Sand</option>
+              <option value="plum-twilight">Plum Twilight</option>
+            </select>
+          </label>
+          <button class="action-button fullscreen-button" id="fullscreenBtn" type="button" title="Enter full screen (F)" aria-label="Enter full screen">⛶ <span id="fullscreenText">Full screen</span></button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-ornament ornament-left" aria-hidden="true">✦</div>
+        <div class="table-ornament ornament-right" aria-hidden="true">✦</div>
+        <div class="upper-row" id="upperRow">
+          <div class="top-slot stock-slot" id="stockSlot" data-action="stock" aria-label="Draw from stock"></div>
+          <div class="top-slot waste-slot" id="wasteSlot" data-pile="waste" aria-label="Waste pile"></div>
+          <div class="top-spacer" aria-hidden="true"></div>
+          <div class="top-slot foundation-slot" data-pile="foundation" data-foundation="0" aria-label="Hearts foundation"></div>
+          <div class="top-slot foundation-slot" data-pile="foundation" data-foundation="1" aria-label="Diamonds foundation"></div>
+          <div class="top-slot foundation-slot" data-pile="foundation" data-foundation="2" aria-label="Clubs foundation"></div>
+          <div class="top-slot foundation-slot" data-pile="foundation" data-foundation="3" aria-label="Spades foundation"></div>
+        </div>
+
+        <div class="tableau-row" id="tableauRow" aria-label="Seven tableau columns">
+          <div class="tableau-column" data-pile="tableau" data-pile-index="0"></div>
+          <div class="tableau-column" data-pile="tableau" data-pile-index="1"></div>
+          <div class="tableau-column" data-pile="tableau" data-pile-index="2"></div>
+          <div class="tableau-column" data-pile="tableau" data-pile-index="3"></div>
+          <div class="tableau-column" data-pile="tableau" data-pile-index="4"></div>
+          <div class="tableau-column" data-pile="tableau" data-pile-index="5"></div>
+          <div class="tableau-column" data-pile="tableau" data-pile-index="6"></div>
+        </div>
+
+        <div class="table-caption"><span>✦</span> <span id="tableCaptionText">THE MOUNTAIN TABLE</span> <span>✦</span></div>
+      </div>
+
+      <div class="game-footer">
+        <div class="message-line" id="message" role="status" aria-live="polite">Choose a card, then choose where it should go.</div>
+        <div class="footer-note"><span class="mini-sun">☼</span> <span id="footerNoteText">Made with respect for Kurdish culture and craft</span></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span id="footerDeckText">ONE DECK · 52 CARDS · YOUR NEXT MOVE</span>
+      <span id="keyboardText">Keyboard: N new game · Z undo · H hint · F full screen · Space draw</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog" title="Close" type="button">×</button>
+      <div class="modal-kicker" id="modalKicker">THE DECK</div>
+      <h2 id="modalTitle">A deck of Kurdish symbols</h2>
+      <div class="modal-content" id="modalContent"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop language-backdrop" id="languageChooser" hidden>
+    <section class="modal language-modal" role="dialog" aria-modal="true" aria-labelledby="languageChooserTitle">
+      <button class="modal-close" id="languageChooserClose" aria-label="Close dialog" title="Close" type="button">×</button>
+      <div class="modal-kicker" id="languageChooserKicker">LANGUAGE</div>
+      <h2 id="languageChooserTitle">Choose your language</h2>
+      <p class="language-intro" id="languageChooserSub">Choose the language you want to play in.</p>
+      <div class="language-choices" id="languageChoices"></div>
+      <p class="language-footnote">☼ <span id="languageFootnote">You can change this any time from the globe button.</span></p>
+    </section>
+  </div>
+
+  <script>
+'use strict';
+
+const SUITS = [
+  { key: 'hearts', symbol: '♥', name: 'Hearts', color: 'red' },
+  { key: 'diamonds', symbol: '♦', name: 'Diamonds', color: 'red' },
+  { key: 'clubs', symbol: '♣', name: 'Clubs', color: 'black' },
+  { key: 'spades', symbol: '♠', name: 'Spades', color: 'black' }
+];
+const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+// Original vector symbols inspired by Kurdish and Kurdistan heritage.
+// No third-party photos or remote artwork are required; the emblems render inline as SVG.
+const ART = [
+  { name: 'Kurdistan sun', short: 'ROJÊ KURDISTANÊ', description: 'The golden 21-ray sun, a familiar Kurdish national symbol.', mark: 'sun' },
+  { name: 'Kurdistan flag', short: 'ALA KURDISTANÊ', description: 'The red, white and green flag with its golden sun.', mark: 'flag' },
+  { name: 'Zagros mountains', short: 'ÇIYAYÊN ZAGROSÊ', description: 'The mountain ranges that shape much of the Kurdish homeland.', mark: 'mountains' },
+  { name: 'Erbil Citadel', short: 'KELA HAWLÊRÊ', description: 'A stylised citadel inspired by the historic heart of Erbil.', mark: 'citadel' },
+  { name: 'Hawraman village', short: 'HAWRAMAN', description: 'Terraced stone houses stepping along the mountain slopes.', mark: 'village' },
+  { name: 'Kurdish kilim motif', short: 'NEXŞA KURDÎ', description: 'A geometric motif inspired by traditional Kurdish weaving.', mark: 'kilim' },
+  { name: 'Pomegranate', short: 'HINAR', description: 'The pomegranate, a long-loved fruit and decorative motif in the region.', mark: 'pomegranate' },
+  { name: 'Zagros oak', short: 'DARÊ BERRÛ', description: 'The oak forests of the Zagros mountains.', mark: 'oak' },
+  { name: 'Mountain ibex', short: 'BIZINÊ ÇIYAYÊ', description: 'A mountain ibex, an emblem of the rugged highlands.', mark: 'ibex' },
+  { name: 'Newroz flame', short: 'AGIRA NEWROZÊ', description: 'The Newroz fire, symbolising renewal and the arrival of spring.', mark: 'fire' },
+  { name: 'Daf drum', short: 'DEFE KURDÎ', description: 'A frame drum associated with Kurdish music and celebration.', mark: 'daf' },
+  { name: 'Tanbur', short: 'TANBÛR', description: 'The long-necked tanbur, an instrument of Kurdish musical traditions.', mark: 'tanbur' },
+  { name: 'Kurdish tulip', short: 'TÛLÎPAN', description: 'A tulip-inspired floral emblem drawn in a traditional ornamental style.', mark: 'tulip' }
+];
+
+function renderEmblem(art, suit, artIndex = 0) {
+  const accent = suit.color === 'red' ? '#a64240' : '#234c3c';
+  const commonStart = `<svg class="emblem-svg" viewBox="4 24 112 116" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(translateArtName(artIndex))}" style="color:${accent}" xmlns="http://www.w3.org/2000/svg"><circle class="medallion" cx="60" cy="78" r="45"/><circle class="medallion-inner" cx="60" cy="78" r="39"/>`;
+  let mark = '';
+  switch (art.mark) {
+    case 'sun': {
+      const rays = Array.from({length: 21}, (_, i) => {
+        const a = (Math.PI * 2 * i / 21) - Math.PI / 2;
+        const x1 = 60 + Math.cos(a) * 22, y1 = 78 + Math.sin(a) * 22;
+        const x2 = 60 + Math.cos(a) * 34, y2 = 78 + Math.sin(a) * 34;
+        return `<path class="emblem-gold" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+      }).join('');
+      mark = `${rays}<circle class="emblem-gold-fill" cx="60" cy="78" r="18"/><circle class="emblem-secondary" cx="60" cy="78" r="12"/>`;
+      break;
+    }
+    case 'flag':
+      mark = `<path class="emblem-secondary" d="M35 43V111"/><path class="emblem-gold" d="M35 44h52v16H35z"/><path class="flag-red" d="M37 46h48v13H37z"/><path class="flag-white" d="M37 59h48v13H37z"/><path class="flag-green" d="M37 72h48v13H37z"/><path class="emblem-gold" d="M35 44h52v41H35z"/><g transform="translate(61 65) scale(.34)"><circle class="emblem-gold-fill" r="15"/><path class="emblem-gold" d="M0-29v-9M0 29v9M-29 0h-9M29 0h9M-20-20l-7-7M20 20l7 7M20-20l7-7M-20 20l-7 7"/></g><path class="emblem-secondary" d="M35 111h13"/>`;
+      break;
+    case 'mountains':
+      mark = `<path class="emblem-primary" d="M24 101L47 61l13 20 12-27 25 47H24z"/><path class="emblem-gold" d="M40 73l7-12 8 13M65 65l7-11 8 15"/><path class="emblem-secondary" d="M25 102h70M34 111h52"/><path class="emblem-gold" d="M49 91l11-9 10 9"/>`;
+      break;
+    case 'citadel':
+      mark = `<path class="emblem-primary" d="M27 105V78h12V64h12V54h18v10h12v14h12v27z"/><path class="emblem-secondary" d="M27 78h66M39 64h42M51 54V43h18v11M49 105V89h22v16"/><path class="emblem-gold" d="M58 43v-8h4v8M35 88h5M80 88h5M58 72h4v7h-4z"/><path class="emblem-gold" d="M20 112h80"/>`;
+      break;
+    case 'village':
+      mark = `<path class="emblem-primary" d="M25 105h70M29 105V91h15V77h16V63h16V49h17v56"/><path class="emblem-secondary" d="M29 91h15M44 77h16M60 63h16M76 49h17"/><path class="emblem-gold" d="M35 96v-5h5v5M50 82v-5h5v5M66 68v-5h5v5M82 54v-5h5v5"/><path class="emblem-gold" d="M22 112h76"/>`;
+      break;
+    case 'kilim':
+      mark = `<path class="emblem-gold" d="M60 38L91 78 60 118 29 78z"/><path class="emblem-primary" d="M60 49L82 78 60 107 38 78z"/><path class="emblem-gold" d="M60 61L72 78 60 95 48 78z"/><path class="emblem-fill" d="M60 68l8 10-8 10-8-10z"/><path class="emblem-secondary" d="M24 59l8 8-8 8-8-8zM96 59l8 8-8 8-8-8zM24 91l8 8-8 8-8-8zM96 91l8 8-8 8-8-8z"/>`;
+      break;
+    case 'pomegranate':
+      mark = `<path class="emblem-primary" d="M60 51c-8-9-17-9-20-2l8 4M60 51c8-9 17-9 20-2l-8 4"/><path class="emblem-primary" d="M60 53c-19 0-29 14-27 32 2 20 13 28 27 28s25-8 27-28C89 67 79 53 60 53z"/><path class="emblem-secondary" d="M60 60v46M43 70l17 13 17-13M44 93l16-10 16 10"/><path class="emblem-gold-fill" d="M60 41l-5 9 5 5 5-5z"/>`;
+      break;
+    case 'oak':
+      mark = `<path class="emblem-primary" d="M60 110V63M60 82L43 65M60 91l19-22"/><path class="emblem-fill" d="M42 67c-14 0-15-18-4-22-3-13 13-20 22-10 10-11 26-2 22 11 12 7 6 24-7 23-7 11-23 9-25-2-3 2-6 2-8 0z"/><path class="emblem-gold" d="M60 111h-17M60 111h18"/><path class="emblem-secondary" d="M48 55l8 7M72 51l-7 8"/>`;
+      break;
+    case 'ibex':
+      mark = `<path class="emblem-primary" d="M43 83c-3-14 3-24 17-24s20 10 17 24l-5 20H48z"/><path class="emblem-primary" d="M45 65C28 58 27 39 36 34c-3 12 3 17 12 19M75 65c17-7 18-26 9-31 3 12-3 17-12 19"/><path class="emblem-secondary" d="M51 85h2M67 85h2M57 96l3 3 3-3"/><path class="emblem-gold" d="M49 72l-5 9M71 72l5 9"/>`;
+      break;
+    case 'fire':
+      mark = `<path class="emblem-primary" d="M60 112c-22 0-31-19-20-36 5-8 13-12 12-28 12 8 16 19 13 29 8-5 10-12 10-19 17 16 19 34 8 46-6 6-14 8-23 8z"/><path class="emblem-gold-fill" d="M60 103c-10 0-15-9-9-18 3-4 7-7 7-14 8 6 12 14 9 22-1 6-3 10-7 10z"/><path class="emblem-gold" d="M29 115h62"/>`;
+      break;
+    case 'daf':
+      mark = `<circle class="emblem-primary" cx="60" cy="78" r="31"/><circle class="emblem-secondary" cx="60" cy="78" r="24"/><path class="emblem-gold" d="M60 47v62M29 78h62M38 56l44 44M82 56L38 100"/>${Array.from({length:10},(_,i)=>{const a=2*Math.PI*i/10;return `<circle class="emblem-gold-fill" cx="${(60+35*Math.cos(a)).toFixed(1)}" cy="${(78+35*Math.sin(a)).toFixed(1)}" r="2.2"/>`;}).join('')}`;
+      break;
+    case 'tanbur':
+      mark = `<path class="emblem-primary" d="M54 86c-16-10-20 9-11 20 8 9 22 5 24-4 2-8-3-13-13-16z"/><path class="emblem-primary" d="M58 85L74 43l6 2-16 43"/><path class="emblem-secondary" d="M72 52l10 4M68 63l10 4M64 74l10 4"/><path class="emblem-gold" d="M53 88l12 15M48 96l13-4M75 43l5-7 4 2-4 8"/>`;
+      break;
+    case 'tulip':
+      mark = `<path class="emblem-primary" d="M60 105V65M60 83c-2-14-15-18-22-13 5 15 13 20 22 18M60 88c4-14 17-18 23-11-5 13-13 18-23 16"/><path class="emblem-fill" d="M60 69c-8-10-17-5-17-17 0-8 7-13 17-3 10-10 17-5 17 3 0 12-9 7-17 17z"/><path class="emblem-gold" d="M60 105v8M48 113h24"/>`;
+      break;
+  }
+  return `${commonStart}<g>${mark}</g><path class="emblem-gold" d="M48 132h24"/><circle class="emblem-gold-fill" cx="60" cy="132" r="2"/></svg>`;
+}
+
+const state = {
+  stock: [],
+  waste: [],
+  foundations: [[], [], [], []],
+  tableau: [[], [], [], [], [], [], []],
+  selected: null,
+  moves: 0,
+  score: 0,
+  won: false
+};
+
+let drawCount = Number(storageGet('sunMountainsDraw') || 1);
+if (![1, 3].includes(drawCount)) drawCount = 1;
+let history = [];
+let initialSnapshot = null;
+let timerSeconds = 0;
+let timerStartedAt = null;
+let timerInterval = null;
+let hintTarget = null;
+let hintTimeout = null;
+let pointerDrag = null;
+let suppressNextCardClick = false;
+let suppressClickTimer = null;
+
+const $ = (id) => document.getElementById(id);
+function storageGet(key) { try { return window.localStorage.getItem(key); } catch (_) { return null; } }
+function storageSet(key, value) { try { window.localStorage.setItem(key, value); } catch (_) { /* file:// or private-mode storage may be unavailable */ } }
+const board = $('upperRow').parentElement;
+
+const LANGUAGES = [
+  { code:'en', label:'English', native:'English', hint:'Default language', dir:'ltr' },
+  { code:'badini', label:'Bahdini', native:'بادینی', hint:'Duhok · Behdinan', dir:'rtl' },
+  { code:'sorani', label:'Sorani', native:'سۆرانی', hint:'Central Kurdish', dir:'rtl' },
+  { code:'kurmanji', label:'Kurmanji', native:'Kurmancî', hint:'Northern Kurdish', dir:'ltr' },
+  { code:'ar', label:'Arabic', native:'العربية', hint:'العربية', dir:'rtl' },
+  { code:'tr', label:'Turkish', native:'Türkçe', hint:'Türkçe', dir:'ltr' },
+  { code:'fa', label:'Persian', native:'فارسی', hint:'فارسی', dir:'rtl' }
+];
+
+// Interface translations are bundled locally: the game remains playable offline.
+// Bahdini is shown in the Arabic-based script selected for this edition.
+const I18N = {
+  en: {
+    eyebrow:'A HERITAGE DECK · KURDISTAN', brand:'Sun of the Mountains', edition:'THE KURDISH EDITION', language:'Language', rules:'How to play', symbols:'Kurdish symbols', fullscreen:'Full screen', exitFullscreen:'Exit full screen',
+    kicker:'SOLITAIRE · KLONDIKE', introTitle:'A little patience. A whole world of stories.', introCopy:'Play with original Kurdish-inspired emblems: the 21-ray sun, flag, Zagros mountains, citadels, woven motifs and cultural symbols.',
+    score:'SCORE', moves:'MOVES', time:'TIME', best:'BEST', newGame:'New game', restart:'Restart', draw:'DRAW', undo:'Undo', hint:'Hint', auto:'Auto', theme:'THEME',
+    mountainTable:'THE MOUNTAIN TABLE', footerNote:'Made with respect for Kurdish culture and craft', footerDeck:'ONE DECK · 52 CARDS · YOUR NEXT MOVE', keyboard:'Keyboard: N new game · Z undo · H hint · F full screen · Space draw', close:'Close',
+    ready:'Choose a card, then choose where it should go.', newDeal:'A new hand is ready. Tap a card, then tap its destination.', resetDeal:'The same deal has been reset. Take another path.', invalidMove:'That move is not allowed. Drop the card on a valid column or foundation.',
+    movedTableau:'{card} moved to tableau column {column}.', movedFoundation:'{card} added to the {suit} foundation.', selected:'{card} selected from {pile}. Choose a valid destination.', drewCards:'Drew {count} card(s) from the stock.', recycled:'The waste pile has been turned over into the stock.', emptyStock:'No cards remain in the stock.', cleared:'Selection cleared.', foundationWrong:'That card does not fit this foundation yet.', kingOnly:'Only a King can start an empty column.', autoMoved:'Moved {count} eligible card(s) to the foundations.', autoNone:'No cards can move to a foundation yet.', hintFoundation:'Hint: {card} can move to the {suit} foundation.', hintTableau:'Hint: {card} can move to tableau column {column}.', hintStock:'Hint: draw from the stock to reveal another card.', noMoves:'No obvious moves remain. Try undoing a move or starting a new deal.', undone:'Last move undone.', drawOne:'Stock set to draw one card.', drawThree:'Stock set to draw three cards.', themeSelected:'{theme} theme selected.',
+    languagePrompt:'Choose your language', languageSub:'Welcome to Sun of the Mountains. Choose the language you want to play in. You can change it any time with the globe button.', languageButton:'Choose language', languageSaved:'Language updated.',
+    rulesTitle:'How to play Klondike', rulesIntro:'Build four foundations from Ace to King, one suit per pile. Move cards around the seven columns to uncover the face-down cards.', rulesBuild:'Build down', rulesBuildDesc:'Tableau cards descend in rank and alternate red, black, red, black.', rulesEmpty:'Empty columns', rulesEmptyDesc:'Only a King (or a King-led sequence) can begin an empty column.', rulesFoundation:'Foundations', rulesFoundationDesc:'Start with an Ace, then build upward by suit to King.', rulesStock:'Stock & waste', rulesStockDesc:'Tap the face-down deck to draw one or three cards. Tap the empty stock to recycle.', rulesMove:'Move cards', rulesMoveDesc:'On a phone, touch and hold a face-up card until it lifts, then drag it to a valid column or foundation. On desktop, drag with your mouse. You can also tap a card and then its destination.', rulesTools:'Helpful tools', rulesToolsDesc:'Undo reverses the last move. Hint shows a possible move. Auto sends eligible cards to foundations.', rulesScoring:'Scoring & shortcuts', rulesScoringDesc:'Moving a card to a foundation earns 10 points. Moving a waste card to the tableau earns 5 points. Use N for a new deal, Z to undo, H for a hint, and Space to draw.', rulesKicker:'A QUICK GUIDE',
+    creditsTitle:'A deck of Kurdish symbols', creditsIntro:'Every card features an original vector emblem inspired by Kurdish and Kurdistan heritage, instead of a photograph. The classic playing-card ranks and suits remain unchanged.', creditsIntro2:'The illustrations include the 21-ray sun, Kurdistan flag, Zagros mountains, Erbil Citadel, Hawraman terraces, weaving patterns, pomegranate, oak, ibex, Newroz fire and Kurdish musical instruments.', creditsHeading:'The symbols in this deck', creditsOffline:'Made to work offline: all card emblems are built directly into this game. No external image downloads or image credits are needed.', creditsKicker:'ORIGINAL VECTOR ART',
+    winTitle:'A beautiful finish', winKicker:'THE DECK IS COMPLETE', winBanner:'All 52 cards have found their place. The mountains are yours.', winStats:'You completed the deal in {time} with {moves} moves and a score of {score}.', winFresh:'Start a fresh deal whenever you are ready.', playAgain:'Play again',
+    cardBehind:', behind top waste card', rankNames:['','Ace','','','','','','','','','', 'Jack','Queen','King'], suits:['Hearts','Diamonds','Clubs','Spades'], foundations:['Hearts foundation','Diamonds foundation','Clubs foundation','Spades foundation'], piles:['stock','waste pile','foundation','tableau column'], themes:['Classic Green','Highland Emerald','Royal Burgundy','Midnight Blue','Desert Sand','Plum Twilight'],
+    artNames:['Kurdistan sun','Kurdistan flag','Zagros mountains','Erbil Citadel','Hawraman village','Kurdish kilim motif','Pomegranate','Zagros oak','Mountain ibex','Newroz flame','Daf drum','Tanbur','Kurdish tulip'],
+    artShort:['KURDISTAN SUN','KURDISTAN FLAG','ZAGROS MOUNTAINS','ERBIL CITADEL','HAWRAMAN','KURDISH MOTIF','POMEGRANATE','ZAGROS OAK','MOUNTAIN IBEX','NEWROZ FIRE','DAF DRUM','TANBUR','KURDISH TULIP'],
+    artDesc:['The golden 21-ray sun, a familiar Kurdish national symbol.','The red, white and green flag with its golden sun.','The mountain ranges that shape much of the Kurdish homeland.','A stylised citadel inspired by the historic heart of Erbil.','Terraced stone houses stepping along the mountain slopes.','A geometric motif inspired by traditional Kurdish weaving.','The pomegranate, a long-loved fruit and decorative motif in the region.','The oak forests of the Zagros mountains.','A mountain ibex, an emblem of the rugged highlands.','The Newroz fire, symbolising renewal and the arrival of spring.','A frame drum associated with Kurdish music and celebration.','The long-necked tanbur, an instrument of Kurdish musical traditions.','A tulip-inspired floral emblem drawn in a traditional ornamental style.']
+  },
+  badini: {
+    eyebrow:'دێکێ مێراتی · کوردستان', brand:'هەتاڤێ چیایان', edition:'وەشانا کوردی', language:'زمان', rules:'چۆن یاریێ بکەی', symbols:'هێمایێن کوردی', fullscreen:'شاشەیا تەمام', exitFullscreen:'دەرکەفتن ژ شاشەیا تەمام',
+    kicker:'سولیتەر · کلۆندایک', introTitle:'ئارامییەکا بچووک، جیهانەک ژ چیرۆکان.', introCopy:'بکە یاریێ ب هێمایێن نوو یێن ژ مێراتا کوردی هاتییە وەرگرتن: هەتاڤا ٢١ تیر، ئاڵا، چیایێن زاگرۆس، کەلا و نەخشێن کوردی.',
+    score:'خاڵ', moves:'جوڵە', time:'دەم', best:'باشترین', newGame:'یارییەکا نوی', restart:'دووبارە دەستپێکرن', draw:'کێشان', undo:'ڤەگەڕاندن', hint:'ئاماژە', auto:'خۆکار', theme:'ڕووکار',
+    mountainTable:'مێزا چیایان', footerNote:'ب ڕێزەکێ بۆ کولتوورا کوردی و هونەرێ', footerDeck:'یەک دەست · ٥٢ پەڕەک · جوڵەیا تە یا دوماهیک', keyboard:'تەختەکلیل: N یارییا نوی · Z ڤەگەڕاندن · H ئاماژە · F شاشەیا تەمام · Space کێشان', close:'گرتن',
+    ready:'پەڕەکەکێ هەلبژێرە، پاشی جهێ وێ هەلبژێرە.', newDeal:'دەستەکا نوی ئامادەیە. پەڕەکەکێ دەستپێبکە و جهێ وێ هەلبژێرە.', resetDeal:'هەمان یاری دوبارە هاتە ڕێکخستن. ڕێکا دی هەلبژێرە.', invalidMove:'ئەم جوڵە نەهێتە قەبوولکرن. پەڕەکەکە دکەوە ستوونەکەکا دروست یان بنەما.',
+    movedTableau:'{card} هاتە ڤەگوهێزتن بۆ ستوونا {column}.', movedFoundation:'{card} هاتە زێدەکرن بۆ بنەمایا {suit}.', selected:'{card} ژ {pile} هاتە هەلبژارتن. جهەکا دروست هەلبژێرە.', drewCards:'{count} پەڕەک هاتنە کێشان ژ کۆمێ.', recycled:'کۆما پەڕەکێن بەکارئینای هاتە ڤەگوهێزتن بۆ کۆما سەرەکی.', emptyStock:'چ پەڕەک نەماون.', cleared:'هەلبژاردن هاتە ژێبرن.', foundationWrong:'ئەڤ پەڕەکە نەشێت ئێستا بچیتە ئەڤ بنەمایێ.', kingOnly:'تنێ پاشا دشێت ستوونەکا ڤالا دەستپێبکەت.', autoMoved:'{count} پەڕەک هاتنە جوڵاندن بۆ بنەمایان.', autoNone:'هیچ پەڕەکەک ناهێتە جوڵاندن بۆ بنەمایێ.', hintFoundation:'ئاماژە: {card} دشێت بچیتە بنەمایا {suit}.', hintTableau:'ئاماژە: {card} دشێت بچیتە ستوونا {column}.', hintStock:'ئاماژە: ژ کۆمێ پەڕەکێکێ بکێشە دا پەڕەکەکا دی ئاشکرا ببیت.', noMoves:'جوڵەیەکا دیار نینە. هەوڵا ڤەگەڕاندنا جوڵەکێ بکە یان یارییەکا نوی دەستپێبکە.', undone:'دوماهیک جوڵە هاتە ڤەگەڕاندن.', drawOne:'کۆم بۆ کێشانا پەڕەکەکێ هاتە ڕێکخستن.', drawThree:'کۆم بۆ کێشانا سێ پەڕەکان هاتە ڕێکخستن.', themeSelected:'ڕووکارێ {theme} هاتە هەلبژارتن.',
+    languagePrompt:'زمانێ خۆ هەلبژێرە', languageSub:'بخێرهاتی بۆ هەتاڤێ چیایان. زمانێ خۆ هەلبژێرە. دکارێی هەر دەمێ ب دوگمەیا گۆیێ زمانێ بگوهۆڕی.', languageButton:'هەلبژاردنا زمانێ', languageSaved:'زمان هاتە گوهۆڕین.',
+    rulesTitle:'چۆن یارییا کلۆندایک بکەی', rulesIntro:'چوار بنەمایان ژ ئاس تا پاشا ئاڤاکە، هەر بنەمایەک ب یەک جۆر. پەڕەکان دناڤ حەفت ستوونان دا ڤەگوهێزە دا پەڕەکێن ڤەشارتی ئاشکرا بکەی.', rulesBuild:'ژ بەرەڤ خوارێ', rulesBuildDesc:'پەڕەکێن ستوونان بە پلە دکەمبن و ڕەنگێن سوور و ڕەش دگۆڕن.', rulesEmpty:'ستوونێن ڤالا', rulesEmptyDesc:'تنێ پاشایەک (یان زنجیرەیەک ب پاشا) دشێت ستوونەکا ڤالا دەستپێبکەت.', rulesFoundation:'بنەمایان', rulesFoundationDesc:'ب ئاسێکێ دەستپێبکە، پاشی ب هەمان جۆر تا پاشا بلند بکە.', rulesStock:'کۆم و پەڕەکێن بەکارئینای', rulesStockDesc:'کۆما ڤەشارتی دەستپێبکە بۆ کێشانا یان یان سێ پەڕەکان. کۆما ڤالا دەستپێبکە دا پەڕەکان ڤەگەڕێنە.', rulesMove:'جوڵاندنا پەڕەکان', rulesMoveDesc:'ل سەر مۆبایلێ، پەڕەکەکا ڤەکری ب دەستێ خۆ بگرە تا بلند ببیت، پاشی بۆ ستوونەکا دروست ڕابکێشە. ل سەر کۆمپیوتەرێ ب مۆسێ ڕابکێشە. هەروەها دکارێی ل پەڕەکێکێ و پاشی ل جهێ وێ بکەی.', rulesTools:'ئامرازێن یارمەتیدەر', rulesToolsDesc:'ڤەگەڕاندن دوماهیک جوڵە ڤەدگەڕینیت. ئاماژە جوڵەیەکا گونجای نیشان ددەت. خۆکار پەڕەکێن گونجای دناڤ بنەمایان دا دئێنیت.', rulesScoring:'خاڵ و کورتەفەرمان', rulesScoringDesc:'گوهێزتنا پەڕەکێ بۆ بنەمایێ ١٠ خاڵ ددەت. گوهێزتنا پەڕەکەکا بەکارئینای بۆ ستوونێ ٥ خاڵ ددەت. N بۆ یارییا نوی، Z بۆ ڤەگەڕاندن، H بۆ ئاماژە و Space بۆ کێشان.', rulesKicker:'ڕێنماییەکا کورت',
+    creditsTitle:'دەستەکا هێمایێن کوردی', creditsIntro:'هەر پەڕەکەک هێمایەکا ڤێکتۆریا ئەسڵی ل سەر مێراتا کوردی و کوردستانێ هەیە، نە وێنە. پلە و جۆرێن پەڕەکێن کلاسیک وەک خۆ دمنن.', creditsIntro2:'هێمایان هەتاڤا ٢١ تیر، ئاڵایا کوردستانێ، چیایێن زاگرۆس، کەلا هەولێرێ، گوندێ هەورامانێ، نەخشێن قالی، هەنار، دارێ بڕو، بز، ئاگرێ نەورۆزێ و ئامێرێن موزیکا کوردی دگریت.', creditsHeading:'هێمایێن دڤێ دەستەیێ دا', creditsOffline:'بێ ئەنتەرنێت ژی کار دکەت: هەمی هێمایێن پەڕەکان دناڤ یاریێ دا هاتینە دانان. پێویستی ب داگرتنا وێنەیێن دەرەکی نینە.', creditsKicker:'هونەرا ڤێکتۆریا ئەسڵی',
+    winTitle:'دوماهیکەکا جوان', winKicker:'دەستە تەمام بوو', winBanner:'هەمی ٥٢ پەڕەک جهێ خۆ دیتن. چیایان یێن تەن.', winStats:'تە یارییەکە تەمام کر د {time} ب {moves} جوڵە و خاڵێن {score}.', winFresh:'هەر دەمێ ئامادە بووی یارییەکا نوی دەستپێبکە.', playAgain:'دووبارە یاری بکە',
+    cardBehind:'، ل پشت پەڕەکا سەرەوە', rankNames:['','ئاس','','','','','','','','','', 'جاك','شاژن','پاشا'], suits:['دڵ','خشت','خول','پیک'], foundations:['بنەمایا دڵ','بنەمایا خشت','بنەمایا خول','بنەمایا پیک'], piles:['کۆم','کۆما پەڕەکێن بەکارئینای','بنەما','ستوونا'], themes:['سەوزا کلاسیک','زەمرەدا چیایان','شەرابیا پاشایان','شینیا شەڤێ','خاکییا بیابانێ','مۆرییا ئێڤاری'],
+    artNames:['هەتاڤێ کوردستانێ','ئاڵایا کوردستانێ','چیایێن زاگرۆسێ','کەلا هەولێرێ','گوندێ هەورامانێ','نەخشا قالییا کوردی','هەنار','دارێ بڕو','بزێ چیایان','ئاگرێ نەورۆزێ','دەف','تەنبور','گوڵا تولیپان'],
+    artShort:['هەتاڤ','ئاڵا','زاگرۆس','کەلا هەولێرێ','هەورامان','نەخشا کوردی','هەنار','دارێ بڕو','بز','نەورۆز','دەف','تەنبور','تولیپان'],
+    artDesc:['هەتاڤا زێڕین ب ٢١ تیر، هێمایەکا ناسراو یا کوردی.','ئاڵا سوور، سپی و کەسک ب هەتاڤا زێڕین.','چیایێن زاگرۆسێ یێن دناڤ زۆربەیا کوردستانێ دا هەنە.','وێنەیەکا هونەری یا کەلا مێژوویی یا هەولێرێ.','مالێن بەردین یێن ل سەر لێژیا چیا.','نەخشەیەکا هندەسی ژ هونەرا قالییا کوردی.','هەنار، میوەیەکا خۆش و نەخشەیەکا دێرین.','دارستانێن بڕو یێن زاگرۆسێ.','بزەکێ چیایێن بلند.','ئاگرێ نەورۆزێ، هێمایا نووکرنێ و بهارا نوی.','دەف، ئامێرەکێن موزیکێ و جەژنێ.','تەنبور، ئامێرەکێ درێژمل یا موزیکا کوردی.','هێمایەکا گوڵا تولیپێ ب نەخشەکا کوردی.']
+  },
+  sorani: {
+    eyebrow:'دەستەیەکی میراتی · کوردستان', brand:'خۆری شاخەکان', edition:'وەشانی کوردی', language:'زمان', rules:'چۆن یاری بکەیت', symbols:'هێما کوردییەکان', fullscreen:'شاشەی تەواو', exitFullscreen:'دەرچوون لە شاشەی تەواو',
+    kicker:'سۆلیتیەر · کلۆندایک', introTitle:'کەمێک ئارامی. جیهانێک لە چیرۆک.', introCopy:'بە هێما کوردییە ئەسڵییەکان یاری بکە: خۆری ٢١ تیشک، ئاڵا، چیاکانی زاگرۆس، قەڵاکان و نەخشە کوردییەکان.',
+    score:'نمرە', moves:'جووڵەکان', time:'کات', best:'باشترین', newGame:'یارییەکی نوێ', restart:'دووبارە دەستپێکردنەوە', draw:'کێشان', undo:'گەڕانەوە', hint:'ئاماژە', auto:'خۆکار', theme:'ڕووکار',
+    mountainTable:'مێزی شاخەکان', footerNote:'بە ڕێزەوە بۆ کولتوور و هونەری کوردی دروست کراوە', footerDeck:'یەک دەستە · ٥٢ کارت · جووڵەی داهاتووت', keyboard:'تەختەکلیل: N یاری نوێ · Z گەڕانەوە · H ئاماژە · F شاشەی تەواو · Space کێشان', close:'داخستن',
+    ready:'کارتێک هەڵبژێرە، پاشان شوێنی گواستنەوەی هەڵبژێرە.', newDeal:'دەستەیەکی نوێ ئامادەیە. کارتێک هەڵبژێرە و شوێنی دابنانی هەڵبژێرە.', resetDeal:'هەمان دەستە دووبارە ڕێکخرایەوە. ڕێگایەکی تر تاقی بکەرەوە.', invalidMove:'ئەم جووڵەیە ڕێگەپێدراو نییە. کارت لە ستوونێکی دروست یان بنەڕەت دابنێ.',
+    movedTableau:'{card} گوازرایەوە بۆ ستوونی {column}.', movedFoundation:'{card} زیادکرا بۆ بنەڕەتی {suit}.', selected:'{card} لە {pile} هەڵبژێردرا. شوێنێکی دروست هەڵبژێرە.', drewCards:'{count} کارت لە دەستەی سەرەکی کێشرا.', recycled:'دەستەی کارتە بەکارهاتووەکان گەڕێندرایەوە بۆ دەستەی سەرەکی.', emptyStock:'هیچ کارتیك نەماوە.', cleared:'هەڵبژاردن پاککرایەوە.', foundationWrong:'ئەم کارتە هێشتا ناگونجێت لەم بنەڕەتە.', kingOnly:'تەنها شا دەتوانێت ستوونێکی بەتاڵ دەست پێ بکات.', autoMoved:'{count} کارتی گونجاو گوازرایەوە بۆ بنەڕەتەکان.', autoNone:'هیچ کارتێک ناتوانرێت بۆ بنەڕەت بگوازرێتەوە.', hintFoundation:'ئاماژە: {card} دەتوانێت بگوازرێتەوە بۆ بنەڕەتی {suit}.', hintTableau:'ئاماژە: {card} دەتوانێت بگوازرێتەوە بۆ ستوونی {column}.', hintStock:'ئاماژە: لە دەستەی سەرەکی کارتێک بکێشە بۆ ئاشکراکردنی کارتێکی تر.', noMoves:'جووڵەیەکی ئاشکرا نەماوە. گەڕانەوە تاقی بکەرەوە یان دەستەیەکی نوێ دەست پێ بکە.', undone:'دوایین جووڵە گەڕێندرایەوە.', drawOne:'دەستەکە بۆ کێشانی یەک کارت ڕێکخرا.', drawThree:'دەستەکە بۆ کێشانی سێ کارت ڕێکخرا.', themeSelected:'ڕووکاری {theme} هەڵبژێردرا.',
+    languagePrompt:'زمانەکەت هەڵبژێرە', languageSub:'بەخێربێیت بۆ خۆری شاخەکان. زمانی یاریکردنت هەڵبژێرە؛ هەر کاتێک دەتەوێت دەتوانیت بیگۆڕیت.', languageButton:'هەڵبژاردنی زمان', languageSaved:'زمان گۆڕدرا.',
+    rulesTitle:'چۆن کلۆندایک یاری بکەیت', rulesIntro:'چوار بنەڕەت لە ئاس تا شا دروست بکە، هەر بنەڕەتێک بۆ یەک خال. کارتەکان لە نێوان حەوت ستوونەکەدا بگوازەوە بۆ ئاشکراکردنی کارتە شاراوەکان.', rulesBuild:'بە پلە دابەزێنە', rulesBuildDesc:'پلەی کارت لە ستوونەکاندا دادەبەزێت و ڕەنگی سوور و ڕەش لە یەک دەگۆڕێت.', rulesEmpty:'ستوونی بەتاڵ', rulesEmptyDesc:'تەنها شا (یان زنجیرەیەک بە شا) دەتوانێت ستوونی بەتاڵ دەست پێ بکات.', rulesFoundation:'بنەڕەتەکان', rulesFoundationDesc:'بە ئاس دەست پێ بکە و بە هەمان خال تا شا بەرەو سەر دروستی بکە.', rulesStock:'دەستەی سەرەکی و بەکارهاتوو', rulesStockDesc:'دەستەی شاراوە بکەوە بۆ کێشانی یەک یان سێ کارت. لەسەر دەستەی بەتاڵ بکەوە بۆ گەڕاندنەوە.', rulesMove:'گواستنەوەی کارت', rulesMoveDesc:'لە مۆبایلدا کارتی ڕووکراو بگرە تا هەڵدەبێت، پاشان بۆ ستوون یان بنەڕەتێکی دروست ڕایبکێشە. لە کۆمپیوتەردا بە ماوس ڕایبکێشە. دەتوانیت کارتێک و پاشان شوێنەکەی تاپ بکەیت.', rulesTools:'ئامرازە یارمەتیدەرەکان', rulesToolsDesc:'گەڕانەوە دوایین جووڵە هەڵدەوەشێنێتەوە. ئاماژە جووڵەیەکی گونجاو پیشان دەدات. خۆکار کارتە گونجاوەکان دەباتە بنەڕەت.', rulesScoring:'نمرە و کورتەڕێگا', rulesScoringDesc:'گواستنەوەی کارت بۆ بنەڕەت ١٠ نمرە دەدات. گواستنەوەی کارتی بەکارهاتوو بۆ ستوون ٥ نمرە دەدات. N بۆ دەستەی نوێ، Z بۆ گەڕانەوە، H بۆ ئاماژە و Space بۆ کێشان.', rulesKicker:'ڕێنماییەکی خێرا',
+    creditsTitle:'دەستەیەک لە هێما کوردییەکان', creditsIntro:'هەر کارتێک هێمایەکی ڤێکتەری ئەسڵیی هەیە کە لە میراتی کورد و کوردستان وەرگیراوە، نەک وێنە. پلە و خالە کلاسیکییەکانی کارت وەک خۆیان ماونەتەوە.', creditsIntro2:'وێنەکان خۆری ٢١ تیشک، ئاڵای کوردستان، چیاکانی زاگرۆس، قەڵای هەولێر، گوندی هەورامان، نەخشەی قالی، هەنار، داربەڕوو، بزن، ئاگری نەورۆز و ئامێرە مۆسیقییە کوردییەکان دەگرنەوە.', creditsHeading:'هێماکانی ئەم دەستەیە', creditsOffline:'بێ ئۆنلاینیش کار دەکات: هەموو هێماکانی کارت لەناو یارییەکەدا دانراون. پێویست بە داگرتنی وێنەی دەرەکی نییە.', creditsKicker:'هونەری ڤێکتەری ئەسڵی',
+    winTitle:'کۆتاییەکی جوان', winKicker:'دەستەکە تەواو بوو', winBanner:'هەموو ٥٢ کارت شوێنی خۆیان دۆزییەوە. شاخەکان هی تۆن.', winStats:'دەستەکەت لە {time} بە {moves} جووڵە و نمرەی {score} تەواو کرد.', winFresh:'هەر کاتێک ئامادە بوویت دەستەیەکی نوێ دەست پێ بکە.', playAgain:'دووبارە یاری بکە',
+    cardBehind:'، لە پشت دوا کارتی دەستەی بەکارهاتوو', rankNames:['','ئاس','','','','','','','','','', 'جاک','شاژن','شا'], suits:['دڵ','ئەڵماس','خاچ','پیک'], foundations:['بنەڕەتی دڵ','بنەڕەتی ئەڵماس','بنەڕەتی خاچ','بنەڕەتی پیک'], piles:['دەستەی سەرەکی','دەستەی بەکارهاتوو','بنەڕەت','ستوونی'], themes:['سەوزی کلاسیک','زەمرودی شاخەکان','قاوەیی پاشایان','شینی شەو','خاکی بیابان','مۆری ئێوارە'],
+    artNames:['خۆری کوردستان','ئاڵای کوردستان','چیاکانی زاگرۆس','قەڵای هەولێر','گوندی هەورامان','نەخشەی قالی کوردی','هەنار','داربەڕوو','بزنی شاخاوی','ئاگری نەورۆز','دەف','تەنبور','گوڵی لالە'],
+    artShort:['خۆری کوردستان','ئاڵا','زاگرۆس','قەڵای هەولێر','هەورامان','نەخشەی کوردی','هەنار','داربەڕوو','بزن','نەورۆز','دەف','تەنبور','لالە'],
+    artDesc:['خۆری زێڕینی ٢١ تیشک، هێمایەکی ناسراوی کوردی.','ئاڵای سوور و سپی و سەوز بە خۆری زێڕینی.','چیاکانی زاگرۆس کە بەشێکی زۆری نیشتمانی کوردی دەگرنەوە.','قەڵایەکی هونەری لە دڵی مێژوویی هەولێر.','ماڵە بەردینە پلەپلەکان لەسەر لێژی چیا.','نەخشەیەکی ئەندازیاری وەرگیراو لە نەخشەکانی قالی کوردی.','هەنار، میوە و نەخشێکی کۆنی ناوچەکە.','دارستانەکانی بەڕو لە زاگرۆس.','بزنێکی شاخاوی، هێمای شاخە بەرزەکان.','ئاگری نەورۆز، هێمای نوێبوونەوە و هاتنی بەهار.','دەف، ئامێرێکی لێدانی مۆسیقی و شادی.','تەنبوری درێژمل، ئامێرێکی مۆسیقی کوردی.','هێمایەکی گوڵی لالە بە شێوەی نەخشەیی.']
+  },
+  kurmanji: {
+    eyebrow:'DESTEKE MÎRATÊ · KURDISTAN', brand:'Tavên Çiyayan', edition:'WEŞANA KURDÎ', language:'Ziman', rules:'Çawa bê lîstin', symbols:'Sembolên Kurdî', fullscreen:'Dîmendera tevahî', exitFullscreen:'Ji dîmendera tevahî derkeve',
+    kicker:'SOLITAIRE · KLONDIKE', introTitle:'Hinek sebir. Cîhaneke çîrokan.', introCopy:'Bi sembolên orîjînal ên ji çanda Kurdî hatine îlhamkirin bilîze: tavê 21 tîr, ala, Çiyayên Zagrosê, kele û nexşên kevneşopî.',
+    score:'PUAN', moves:'TEVGER', time:'DEM', best:'BAŞTIRÎN', newGame:'Lîstika nû', restart:'Ji nû ve dest pê bike', draw:'Bikişîne', undo:'Vegerîne', hint:'Nîşan', auto:'Xweber', theme:'DIRÛ',
+    mountainTable:'MASA ÇIYAYAN', footerNote:'Bi rêz ji bo çand û hunera Kurdî hatiye çêkirin', footerDeck:'YEK DESTE · 52 KART · TEVGERA TE YA DIN', keyboard:'Klavyeyê: N lîstika nû · Z vegerîne · H nîşan · F dîmendera tevahî · Space bikişîne', close:'Bigire',
+    ready:'Kartekê hilbijêre, paşê cihê wê hilbijêre.', newDeal:'Desteke nû amade ye. Kartê hilbijêre, paşê cihê wê hilbijêre.', resetDeal:'Hevîna heman lîstikê ji nû ve hate destpêkirin.', invalidMove:'Ev tevger ne derbasdar e. Kartê bixe stûnek an bingeheke rast.',
+    movedTableau:'{card} çû stûna {column}.', movedFoundation:'{card} zêde bû bingeha {suit}.', selected:'{card} ji {pile} hate hilbijartin. Cihê rast hilbijêre.', drewCards:'{count} kart ji stokê hatin kişandin.', recycled:'Koma kartên bikaranîn vegeriya stokê.', emptyStock:'Di stokê de kart nemane.', cleared:'Hilbijartin hate paqijkirin.', foundationWrong:'Ev kart hêj li vê bingehê nagunce.', kingOnly:'Tenê Qiral dikare stûneke vala dest pê bike.', autoMoved:'{count} kartên guncan çûn bingehan.', autoNone:'Tu kart nikare niha here bingehê.', hintFoundation:'Nîşan: {card} dikare here bingeha {suit}.', hintTableau:'Nîşan: {card} dikare here stûna {column}.', hintStock:'Nîşan: ji stokê kartê bikişîne da yeke din xuya bibe.', noMoves:'Tevgera eşkere nemaye. Vegerandina tevgerê an destpêkirina lîstikeke nû biceribîne.', undone:'Tevgera dawî hate vegerandin.', drawOne:'Stok hate danîn ku yek kartê bikişîne.', drawThree:'Stok hate danîn ku sê kartan bikişîne.', themeSelected:'Dirûyê {theme} hate hilbijartin.',
+    languagePrompt:'Zimanê xwe hilbijêre', languageSub:'Bi xêr hatî Sun of the Mountains. Zimanê lîstikê hilbijêre; tu dikarî her dem bişî guhertin.', languageButton:'Hilbijartina ziman', languageSaved:'Ziman hate guhertin.',
+    rulesTitle:'Çawa Klondike bilîze', rulesIntro:'Çar binge han ji As heta Qiral ava bike, her pile bi yek reng. Kartan di nav heft stûnan de biguherîne da kartên veşartî derkevin.', rulesBuild:'Bi rêza kêm bike', rulesBuildDesc:'Kartên tabloyê bi pile daxistin û sor û reş li hev diguherin.', rulesEmpty:'Stûnên vala', rulesEmptyDesc:'Tenê Qiral (an rêzek bi Qiral) dikare stûneke vala dest pê bike.', rulesFoundation:'Binge han', rulesFoundationDesc:'Bi As dest pê bike, paşê li gorî rengê heta Qiral ava bike.', rulesStock:'Stok û waste', rulesStockDesc:'Li ser desteya veşartî bitikîne da yek an sê kart bikşîne. Ji bo vegerandinê stokê vala bitikîne.', rulesMove:'Guhastina kartan', rulesMoveDesc:'Li telefonê kartê vekirî bigire heta rabibe, paşê wê berbi stûnek an bingeheke rast bikişîne. Li desktopê bi mişkê bikişîne. Her wiha dikarî kartê bitikînî û piştî wê cihê wê.', rulesTools:'Amûrên alîkar', rulesToolsDesc:'Vegerîne tevgera dawî paşde dibe. Nîşan tevgera gengaz nîşan dide. Xweber kartên guncan diavêje bingehan.', rulesScoring:'Puan û kurt rê', rulesScoringDesc:'Guhastina kartê bo binge 10 puan dide. Guhastina karta waste bo tabloyê 5 puan dide. N ji bo lîstika nû, Z vegerandin, H nîşan, Space kişandin.', rulesKicker:'RÊBERIYeke KURT',
+    creditsTitle:'Desteyeke sembolên Kurdî', creditsIntro:'Her kart semboleke vektorî ya orîjînal a ji mîrata Kurdî û Kurdistanê îlham girtî heye, ne wêne. Pile û rengên kartên klasîk wek xwe dimînin.', creditsIntro2:'Sembol di nav wan de tavê 21 tîr, ala Kurdistanê, Çiyayên Zagrosê, Keleha Hewlêrê, gundê Hewramanê, nexşên kilîmê, hinar, darê berû, bizin, agirê Newrozê û amûrên muzîka Kurdî hene.', creditsHeading:'Sembolên vê desteyê', creditsOffline:'Bê înternet jî dixebite: hemû sembolên kartê di nav lîstikê de hene. Pêdivî bi daxistina wêneyên derve tune.', creditsKicker:'HUNERA VEKTORI YA ORÎJÎNAL',
+    winTitle:'Dawiyeke xweş', winKicker:'DESTE TEMAM BÛ', winBanner:'Hemû 52 kart cihê xwe dîtin. Çiya ji te re ne.', winStats:'Te lîstik di {time} de bi {moves} tevger û {score} puanan qedand.', winFresh:'Dema amade bûyî desteke nû dest pê bike.', playAgain:'Dîsa bilîze',
+    cardBehind:', li pişt karta dawî ya waste', rankNames:['','As','','','','','','','','','', 'Valet','Qralîçe','Qiral'], suits:['Dil','Xurç','Gul','Pîk'], foundations:['Bingeha dil','Bingeha xurç','Bingeha gul','Bingeha pîk'], piles:['stok','koma waste','bingeh','stûna'], themes:['Keskê klasîk','Zümrüdê çiya','Bordo ya qralan','Şînê şevê','Xaka çolê','Morê êvarê'],
+    artNames:['Tavê Kurdistanê','Ala Kurdistanê','Çiyayên Zagrosê','Keleha Hewlêrê','Gundê Hewramanê','Nexşa kilîma Kurdî','Hinar','Darê berû','Bizinê çiya','Agirê Newrozê','Def','Tenbûr','Tulîpanê Kurdî'],
+    artShort:['TAV','ALA','ZAGROS','KELEHA HEWLÊRÊ','HEWRAMAN','NEXŞA KURDÎ','HINAR','DARÊ BERÛ','BIZIN','NEWROZ','DEF','TENBÛR','TULÎPAN'],
+    artDesc:['Tavê zêrîn ê 21 tîran, semboleke naskirî ya Kurdî.','Ala sor, spî û kesk bi tava zêrîn.','Rêzên çiyayên Zagrosê li nav welatê Kurdî.','Keleheke hunerî ji dilê dîrokî yê Hewlêrê.','Xanîyên kevirî yên li ser kêviya çiyayan.','Nexşeyeke geometrîk ji hunera kilîma Kurdî.','Hinar, fêkîyek û nexşeyeke kevnar a herêmê.','Daristanên berû yên Zagrosê.','Bizinê çiyayî, sembola bilindahiyên çiyayî.','Agirê Newrozê, sembola nûbûnê û hatina biharê.','Def, amûra muzîkê ya şahî û govendê.','Tenbûr, amûreke muzîkê ya kevneşopiya Kurdî.','Semboleke kulîlkê tulîpanê bi şêwazeke xemilandî.']
+  },
+  ar: {
+    eyebrow:'مجموعة تراثية · كردستان', brand:'شمس الجبال', edition:'النسخة الكردية', language:'اللغة', rules:'طريقة اللعب', symbols:'الرموز الكردية', fullscreen:'ملء الشاشة', exitFullscreen:'الخروج من ملء الشاشة',
+    kicker:'سوليتير · كلوندايك', introTitle:'قليل من الصبر. عالم كامل من الحكايات.', introCopy:'العب باستخدام رموز أصلية مستوحاة من التراث الكردي: شمس ذات ٢١ شعاعاً، العلم، جبال زاغروس، القلاع والزخارف التقليدية.',
+    score:'النقاط', moves:'الحركات', time:'الوقت', best:'الأفضل', newGame:'لعبة جديدة', restart:'إعادة البدء', draw:'سحب', undo:'تراجع', hint:'تلميح', auto:'تلقائي', theme:'السمة',
+    mountainTable:'طاولة الجبال', footerNote:'صُنعت باحترام للثقافة والحرفة الكردية', footerDeck:'مجموعة واحدة · ٥٢ ورقة · حركتك التالية', keyboard:'لوحة المفاتيح: N لعبة جديدة · Z تراجع · H تلميح · F ملء الشاشة · Space سحب', close:'إغلاق',
+    ready:'اختر ورقة ثم اختر المكان الذي تريد نقلها إليه.', newDeal:'مجموعة جديدة جاهزة. اختر ورقة ثم اختر وجهتها.', resetDeal:'أُعيد ترتيب المجموعة نفسها. جرّب مساراً آخر.', invalidMove:'هذه الحركة غير مسموحة. ضع الورقة في عمود أو أساس صالح.',
+    movedTableau:'نُقلت {card} إلى العمود {column}.', movedFoundation:'أُضيفت {card} إلى أساس {suit}.', selected:'تم اختيار {card} من {pile}. اختر وجهة صالحة.', drewCards:'سُحبت {count} ورقة من الرزمة.', recycled:'أُعيدت أوراق الكومة المستخدمة إلى الرزمة.', emptyStock:'لم تبق أوراق في الرزمة.', cleared:'تم إلغاء التحديد.', foundationWrong:'هذه الورقة لا تناسب هذا الأساس بعد.', kingOnly:'يمكن للملك فقط بدء عمود فارغ.', autoMoved:'نُقلت {count} ورقة صالحة إلى الأساسات.', autoNone:'لا توجد أوراق يمكن نقلها إلى الأساس الآن.', hintFoundation:'تلميح: يمكن نقل {card} إلى أساس {suit}.', hintTableau:'تلميح: يمكن نقل {card} إلى العمود {column}.', hintStock:'تلميح: اسحب ورقة من الرزمة لكشف ورقة أخرى.', noMoves:'لا توجد حركات واضحة. جرّب التراجع أو بدء مجموعة جديدة.', undone:'تم التراجع عن الحركة الأخيرة.', drawOne:'تم ضبط الرزمة لسحب ورقة واحدة.', drawThree:'تم ضبط الرزمة لسحب ثلاث أوراق.', themeSelected:'تم اختيار سمة {theme}.',
+    languagePrompt:'اختر لغتك', languageSub:'مرحباً بك في شمس الجبال. اختر لغة اللعب. يمكنك تغييرها في أي وقت من زر الكرة الأرضية.', languageButton:'اختيار اللغة', languageSaved:'تم تحديث اللغة.',
+    rulesTitle:'طريقة لعب كلوندايك', rulesIntro:'أنشئ أربع أساسات من الآس إلى الملك، أساساً لكل نوع. انقل الأوراق بين الأعمدة السبعة لكشف الأوراق المقلوبة.', rulesBuild:'ترتيب تنازلي', rulesBuildDesc:'تنخفض قيمة الأوراق في الأعمدة بالتتابع مع التناوب بين الأحمر والأسود.', rulesEmpty:'الأعمدة الفارغة', rulesEmptyDesc:'يمكن للملك فقط، أو لتتابع يبدأ بملك، بدء عمود فارغ.', rulesFoundation:'الأساسات', rulesFoundationDesc:'ابدأ بالآس ثم اصعد حسب النوع حتى الملك.', rulesStock:'الرزمة والأوراق المستخدمة', rulesStockDesc:'المس الرزمة المغلقة لسحب ورقة أو ثلاث أوراق. المس الرزمة الفارغة لإعادة الأوراق.', rulesMove:'نقل الأوراق', rulesMoveDesc:'على الهاتف، اضغط مطولاً على ورقة مكشوفة حتى ترتفع، ثم اسحبها إلى عمود أو أساس صالح. على الكمبيوتر اسحب بالماوس. يمكنك أيضاً لمس الورقة ثم وجهتها.', rulesTools:'أدوات مفيدة', rulesToolsDesc:'يتراجع زر التراجع عن آخر حركة. يعرض التلميح حركة ممكنة. ينقل التلقائي الأوراق المناسبة إلى الأساسات.', rulesScoring:'النقاط والاختصارات', rulesScoringDesc:'نقل ورقة إلى الأساس يمنح ١٠ نقاط. نقل ورقة مستخدمة إلى عمود يمنح ٥ نقاط. استخدم N لمجموعة جديدة وZ للتراجع وH للتلميح وSpace للسحب.', rulesKicker:'دليل سريع',
+    creditsTitle:'مجموعة من الرموز الكردية', creditsIntro:'تحتوي كل ورقة على رمز متجهي أصلي مستوحى من تراث كردستان بدلاً من صورة. تبقى رتب وأنواع أوراق اللعب الكلاسيكية كما هي.', creditsIntro2:'تشمل الرسوم شمس ٢١ شعاعاً، علم كردستان، جبال زاغروس، قلعة أربيل، قرى هورامان، زخارف النسيج، الرمان، البلوط، الوعل، نار نوروز والآلات الموسيقية الكردية.', creditsHeading:'رموز هذه المجموعة', creditsOffline:'تعمل دون اتصال: جميع الرموز مدمجة داخل اللعبة. لا حاجة لتنزيل صور خارجية.', creditsKicker:'رسوم متجهية أصلية',
+    winTitle:'نهاية جميلة', winKicker:'اكتملت المجموعة', winBanner:'وجدت الأوراق الـ٥٢ أماكنها. الجبال لك.', winStats:'أكملت المجموعة في {time} خلال {moves} حركة وبنتيجة {score}.', winFresh:'ابدأ مجموعة جديدة متى كنت مستعداً.', playAgain:'العب مجدداً',
+    cardBehind:'، خلف آخر ورقة مستخدمة', rankNames:['','آس','','','','','','','','','', 'ولد','ملكة','ملك'], suits:['قلوب','ماس','نوادي','بستوني'], foundations:['أساس القلوب','أساس الماس','أساس النوادي','أساس البستوني'], piles:['الرزمة','كومة الأوراق المستخدمة','الأساس','العمود'], themes:['أخضر كلاسيكي','زمرد الجبال','عنابي ملكي','أزرق منتصف الليل','رمال الصحراء','شفق البرقوق'],
+    artNames:['شمس كردستان','علم كردستان','جبال زاغروس','قلعة أربيل','قرية هورامان','زخرفة كردية','رمان','بلوط زاغروس','وعل جبلي','شعلة نوروز','دف','طنبور','زهرة التوليب'],
+    artShort:['شمس كردستان','علم كردستان','زاغروس','قلعة أربيل','هورامان','زخرفة كردية','رمان','بلوط','وعل','نوروز','دف','طنبور','توليب'],
+    artDesc:['الشمس الذهبية ذات الأشعة الـ٢١، رمز كردي معروف.','العلم الأحمر والأبيض والأخضر مع شمسه الذهبية.','سلاسل جبال زاغروس التي تشكل جزءاً كبيراً من الوطن الكردي.','تصوير فني للقلعة التاريخية في قلب أربيل.','بيوت حجرية مدرجة على سفوح الجبال.','زخرفة هندسية مستوحاة من النسيج الكردي التقليدي.','الرمان، فاكهة محبوبة وزخرفة إقليمية قديمة.','غابات البلوط في جبال زاغروس.','الوعل الجبلي، رمز المرتفعات الوعرة.','نار نوروز، رمز التجدد وقدوم الربيع.','الدف، آلة إيقاعية مرتبطة بالموسيقى والاحتفال الكردي.','الطنبور طويل العنق، آلة من تقاليد الموسيقى الكردية.','رمز زهرة توليب بأسلوب زخرفي تقليدي.']
+  },
+  tr: {
+    eyebrow:'MİRAS DECKİ · KÜRDİSTAN', brand:'Dağların Güneşi', edition:'KÜRTÇE SÜRÜM', language:'Dil', rules:'Nasıl oynanır', symbols:'Kürt sembolleri', fullscreen:'Tam ekran', exitFullscreen:'Tam ekrandan çık',
+    kicker:'SOLİTER · KLONDIKE', introTitle:'Biraz sabır. Koca bir hikâyeler dünyası.', introCopy:'21 ışınlı güneş, bayrak, Zagros Dağları, kaleler, dokuma motifleri ve kültürel semboller gibi özgün Kürt esintili amblemlerle oyna.',
+    score:'PUAN', moves:'HAMLE', time:'SÜRE', best:'EN İYİ', newGame:'Yeni oyun', restart:'Yeniden başlat', draw:'ÇEK', undo:'Geri al', hint:'İpucu', auto:'Otomatik', theme:'TEMA',
+    mountainTable:'DAĞLARIN MASASI', footerNote:'Kürt kültürüne ve el sanatlarına saygıyla yapıldı', footerDeck:'TEK DESTE · 52 KART · SIRADAKİ HAMLE', keyboard:'Klavye: N yeni oyun · Z geri al · H ipucu · F tam ekran · Space çek', close:'Kapat',
+    ready:'Bir kart seç, ardından gideceği yeri seç.', newDeal:'Yeni bir el hazır. Bir kart seç ve hedefini belirle.', resetDeal:'Aynı el yeniden başlatıldı. Başka bir yol dene.', invalidMove:'Bu hamle geçerli değil. Kartı uygun bir sütuna veya temele bırak.',
+    movedTableau:'{card}, {column}. sütuna taşındı.', movedFoundation:'{card}, {suit} temeline eklendi.', selected:'{card}, {pile} içinden seçildi. Geçerli bir hedef seç.', drewCards:'Desteden {count} kart çekildi.', recycled:'Atık kart yığını desteye geri çevrildi.', emptyStock:'Destede kart kalmadı.', cleared:'Seçim temizlendi.', foundationWrong:'Bu kart henüz bu temele uymuyor.', kingOnly:'Boş bir sütunu yalnızca Papaz başlatabilir.', autoMoved:'{count} uygun kart temellere taşındı.', autoNone:'Şu anda temele taşınabilecek kart yok.', hintFoundation:'İpucu: {card}, {suit} temeline taşınabilir.', hintTableau:'İpucu: {card}, {column}. sütuna taşınabilir.', hintStock:'İpucu: Başka bir kartı açmak için desteden kart çek.', noMoves:'Belirgin hamle kalmadı. Geri almayı veya yeni bir el başlatmayı dene.', undone:'Son hamle geri alındı.', drawOne:'Deste tek kart çekmek üzere ayarlandı.', drawThree:'Deste üç kart çekmek üzere ayarlandı.', themeSelected:'{theme} teması seçildi.',
+    languagePrompt:'Dilini seç', languageSub:'Dağların Güneşi oyununa hoş geldin. Oynamak istediğin dili seç. Dünya simgesinden istediğin zaman değiştirebilirsin.', languageButton:'Dil seçimi', languageSaved:'Dil güncellendi.',
+    rulesTitle:'Klondike nasıl oynanır', rulesIntro:'Her biri bir takıma ait dört temeli As’tan Papaz’a kadar oluştur. Kapalı kartları açmak için kartları yedi sütun arasında taşı.', rulesBuild:'Azalan sırayla diz', rulesBuildDesc:'Sütunlardaki kartların değeri azalır ve kırmızı ile siyah renkler sırayla değişir.', rulesEmpty:'Boş sütunlar', rulesEmptyDesc:'Boş bir sütunu yalnızca Papaz veya Papazla başlayan bir dizi başlatabilir.', rulesFoundation:'Temeller', rulesFoundationDesc:'As ile başla ve aynı takımdan Papaz’a kadar yüksel.', rulesStock:'Deste ve atık kartlar', rulesStockDesc:'Bir veya üç kart çekmek için kapalı desteye dokun. Kartları geri döndürmek için boş desteye dokun.', rulesMove:'Kart taşıma', rulesMoveDesc:'Telefonda açık bir karta basılı tutup yükselmesini bekle, sonra uygun sütuna veya temele sürükle. Masaüstünde fareyle sürükle. Kartı ve ardından hedefini dokunarak da seçebilirsin.', rulesTools:'Yardımcı araçlar', rulesToolsDesc:'Geri al son hamleyi geri çevirir. İpucu olası bir hamleyi gösterir. Otomatik uygun kartları temellere gönderir.', rulesScoring:'Puanlama ve kısayollar', rulesScoringDesc:'Bir kartı temele taşımak 10 puan kazandırır. Atık destedeki kartı sütuna taşımak 5 puandır. Yeni oyun için N, geri almak için Z, ipucu için H ve çekmek için Space tuşunu kullan.', rulesKicker:'HIZLI REHBER',
+    creditsTitle:'Kürt sembollerinden oluşan deste', creditsIntro:'Her kartta fotoğraf yerine Kürt ve Kürdistan mirasından esinlenen özgün bir vektör amblem bulunur. Klasik kart değerleri ve takımları değişmez.', creditsIntro2:'Çizimler 21 ışınlı güneşi, Kürdistan bayrağını, Zagros Dağları’nı, Erbil Kalesi’ni, Hawraman köylerini, dokuma motiflerini, narı, meşeyi, dağ keçisini, Newroz ateşini ve Kürt müzik aletlerini içerir.', creditsHeading:'Destede yer alan semboller', creditsOffline:'Çevrimdışı çalışır: tüm kart amblemleri oyunun içine gömülüdür. Harici görsel indirmek gerekmez.', creditsKicker:'ÖZGÜN VEKTÖR SANATI',
+    winTitle:'Harika bir final', winKicker:'DESTE TAMAMLANDI', winBanner:'52 kartın tamamı yerini buldu. Dağlar senin.', winStats:'Eli {time} sürede, {moves} hamle ve {score} puanla tamamladın.', winFresh:'Hazır olduğunda yeni bir el başlat.', playAgain:'Tekrar oyna',
+    cardBehind:', en üstteki atık kartın arkasında', rankNames:['','As','','','','','','','','','', 'Vale','Kız','Papaz'], suits:['Kupa','Karo','Sinek','Maça'], foundations:['Kupa temeli','Karo temeli','Sinek temeli','Maça temeli'], piles:['deste','atık yığını','temel','sütun'], themes:['Klasik Yeşil','Dağ Zümrüdü','Kraliyet Bordosu','Gece Mavisi','Çöl Kumu','Erik Alacakaranlığı'],
+    artNames:['Kürdistan güneşi','Kürdistan bayrağı','Zagros Dağları','Erbil Kalesi','Hawraman köyü','Kürt kilim motifi','Nar','Zagros meşesi','Dağ keçisi','Newroz alevi','Def davulu','Tanbur','Kürt lalesi'],
+    artShort:['KÜRDİSTAN GÜNEŞİ','KÜRDİSTAN BAYRAĞI','ZAGROS DAĞLARI','ERBİL KALESİ','HAWRAMAN','KÜRT MOTİFİ','NAR','MEŞE','DAĞ KEÇİSİ','NEWROZ','DEF','TANBUR','LALE'],
+    artDesc:['21 ışınlı altın güneş, bilinen bir Kürt ulusal sembolüdür.','Altın güneşli kırmızı, beyaz ve yeşil bayrak.','Kürt yurdunun büyük bölümünü şekillendiren Zagros sıradağları.','Erbil’in tarihî merkezinden esinlenen stilize kale.','Dağ yamaçlarına basamaklanan taş evler.','Geleneksel Kürt dokumalarından esinlenen geometrik motif.','Bölgede sevilen bir meyve ve süsleme motifi olan nar.','Zagros Dağları’nın meşe ormanları.','Sarp dağların simgesi dağ keçisi.','Yenilenmeyi ve baharın gelişini simgeleyen Newroz ateşi.','Kürt müziği ve kutlamalarıyla ilişkili çerçeve davul.','Kürt müzik geleneğinin uzun saplı tanburu.','Geleneksel süsleme tarzında çizilmiş lale motifi.']
+  },
+  fa: {
+    eyebrow:'دسته‌ای از میراث · کردستان', brand:'خورشید کوهستان', edition:'نسخهٔ کردی', language:'زبان', rules:'روش بازی', symbols:'نمادهای کردی', fullscreen:'تمام‌صفحه', exitFullscreen:'خروج از تمام‌صفحه',
+    kicker:'سولیتِر · کلوندایک', introTitle:'کمی شکیبایی؛ جهانی از داستان‌ها.', introCopy:'با نشان‌های اصیل الهام‌گرفته از میراث کردستان بازی کنید: خورشید ۲۱ پرتو، پرچم، کوه‌های زاگرس، دژها و نقش‌های سنتی.',
+    score:'امتیاز', moves:'حرکت‌ها', time:'زمان', best:'بهترین', newGame:'بازی جدید', restart:'شروع دوباره', draw:'بردار', undo:'واگرد', hint:'راهنما', auto:'خودکار', theme:'پوسته',
+    mountainTable:'میز کوهستان', footerNote:'با احترام به فرهنگ و هنر کردی ساخته شده است', footerDeck:'یک دسته · ۵۲ کارت · حرکت بعدی شما', keyboard:'صفحه‌کلید: N بازی جدید · Z واگرد · H راهنما · F تمام‌صفحه · Space برداشتن', close:'بستن',
+    ready:'یک کارت انتخاب کنید، سپس مقصد آن را انتخاب کنید.', newDeal:'دستهٔ تازه آماده است. یک کارت و سپس مقصد آن را انتخاب کنید.', resetDeal:'همان دست دوباره آغاز شد. مسیر دیگری را امتحان کنید.', invalidMove:'این حرکت مجاز نیست. کارت را روی ستون یا پایهٔ معتبری رها کنید.',
+    movedTableau:'{card} به ستون {column} منتقل شد.', movedFoundation:'{card} به پایهٔ {suit} اضافه شد.', selected:'{card} از {pile} انتخاب شد. مقصد معتبری انتخاب کنید.', drewCards:'{count} کارت از دسته برداشته شد.', recycled:'دستهٔ کارت‌های مصرف‌شده دوباره به دستهٔ اصلی برگشت.', emptyStock:'کارتی در دسته باقی نمانده است.', cleared:'انتخاب لغو شد.', foundationWrong:'این کارت هنوز با این پایه سازگار نیست.', kingOnly:'فقط شاه می‌تواند یک ستون خالی را آغاز کند.', autoMoved:'{count} کارت مناسب به پایه‌ها منتقل شد.', autoNone:'اکنون کارتی برای انتقال به پایه وجود ندارد.', hintFoundation:'راهنما: {card} می‌تواند به پایهٔ {suit} منتقل شود.', hintTableau:'راهنما: {card} می‌تواند به ستون {column} منتقل شود.', hintStock:'راهنما: یک کارت از دسته بردارید تا کارت دیگری آشکار شود.', noMoves:'حرکت آشکاری باقی نمانده است. واگرد یا شروع یک دست تازه را امتحان کنید.', undone:'حرکت آخر واگرد شد.', drawOne:'دسته برای برداشتن یک کارت تنظیم شد.', drawThree:'دسته برای برداشتن سه کارت تنظیم شد.', themeSelected:'پوستهٔ {theme} انتخاب شد.',
+    languagePrompt:'زبان خود را انتخاب کنید', languageSub:'به خورشید کوهستان خوش آمدید. زبان بازی را انتخاب کنید. هر زمان بخواهید با دکمهٔ کرهٔ زمین می‌توانید آن را تغییر دهید.', languageButton:'انتخاب زبان', languageSaved:'زبان به‌روز شد.',
+    rulesTitle:'روش بازی کلوندایک', rulesIntro:'چهار پایه از آس تا شاه بسازید؛ هر پایه برای یک خال. کارت‌ها را میان هفت ستون جابه‌جا کنید تا کارت‌های رو به پایین آشکار شوند.', rulesBuild:'چینش نزولی', rulesBuildDesc:'رتبهٔ کارت‌ها در ستون‌ها کاهش می‌یابد و رنگ قرمز و سیاه یکی‌درمیان می‌آید.', rulesEmpty:'ستون‌های خالی', rulesEmptyDesc:'فقط شاه یا دنباله‌ای که با شاه آغاز شود می‌تواند ستون خالی را شروع کند.', rulesFoundation:'پایه‌ها', rulesFoundationDesc:'با آس آغاز کنید و بر اساس همان خال تا شاه بالا بروید.', rulesStock:'دسته و کارت‌های مصرف‌شده', rulesStockDesc:'برای برداشتن یک یا سه کارت، دستهٔ پشت‌ورو را لمس کنید. برای برگرداندن کارت‌ها، دستهٔ خالی را لمس کنید.', rulesMove:'جابه‌جایی کارت‌ها', rulesMoveDesc:'در تلفن، کارت رو را نگه دارید تا بلند شود، سپس آن را به ستون یا پایهٔ معتبر بکشید. در رایانه با ماوس بکشید. همچنین می‌توانید کارت و سپس مقصد آن را لمس کنید.', rulesTools:'ابزارهای کمکی', rulesToolsDesc:'واگرد آخرین حرکت را برمی‌گرداند. راهنما یک حرکت ممکن را نشان می‌دهد. خودکار کارت‌های مناسب را به پایه‌ها می‌فرستد.', rulesScoring:'امتیاز و میانبرها', rulesScoringDesc:'انتقال کارت به پایه ۱۰ امتیاز دارد. انتقال کارت مصرف‌شده به ستون ۵ امتیاز دارد. N برای دست تازه، Z برای واگرد، H برای راهنما و Space برای برداشتن کارت است.', rulesKicker:'راهنمای سریع',
+    creditsTitle:'دسته‌ای از نمادهای کردی', creditsIntro:'هر کارت به‌جای عکس، یک نشان برداری اصیل با الهام از میراث کرد و کردستان دارد. رتبه‌ها و خال‌های کلاسیک کارت حفظ شده‌اند.', creditsIntro2:'تصویرها شامل خورشید ۲۱ پرتو، پرچم کردستان، کوه‌های زاگرس، ارگ اربیل، روستاهای هورامان، نقش‌های بافتنی، انار، بلوط، بز کوهی، آتش نوروز و سازهای کردی هستند.', creditsHeading:'نمادهای این دسته', creditsOffline:'بدون اینترنت هم کار می‌کند: همهٔ نشان‌های کارت درون بازی قرار دارند و نیازی به دریافت تصویر خارجی نیست.', creditsKicker:'هنر برداری اصیل',
+    winTitle:'پایانی زیبا', winKicker:'دسته کامل شد', winBanner:'هر ۵۲ کارت جای خود را پیدا کردند. کوه‌ها از آن شماست.', winStats:'این دست را در {time} با {moves} حرکت و امتیاز {score} کامل کردید.', winFresh:'هر زمان آماده بودید یک دست تازه آغاز کنید.', playAgain:'دوباره بازی کنید',
+    cardBehind:'، پشت آخرین کارت مصرف‌شده', rankNames:['','آس','','','','','','','','','', 'سرباز','بی‌بی','شاه'], suits:['دل','خشت','گشنیز','پیک'], foundations:['پایهٔ دل','پایهٔ خشت','پایهٔ گشنیز','پایهٔ پیک'], piles:['دسته','دستهٔ مصرف‌شده','پایه','ستون'], themes:['سبز کلاسیک','زمرد کوهستان','زرشکی سلطنتی','آبی نیمه‌شب','شن بیابان','ارغوانی گرگ‌ومیش'],
+    artNames:['خورشید کردستان','پرچم کردستان','کوه‌های زاگرس','ارگ اربیل','روستای هورامان','نقش گلیم کردی','انار','بلوط زاگرس','بز کوهی','شعلهٔ نوروز','دف','تنبور','لالهٔ کردی'],
+    artShort:['خورشید کردستان','پرچم کردستان','زاگرس','ارگ اربیل','هورامان','نقش کردی','انار','بلوط','بز کوهی','نوروز','دف','تنبور','لاله'],
+    artDesc:['خورشید زرین با ۲۱ پرتو، نمادی شناخته‌شده از کردها.','پرچم سرخ، سفید و سبز با خورشید زرین.','رشته‌کوه‌های زاگرس که بخش بزرگی از سرزمین کردها را شکل می‌دهند.','نمایی هنری از ارگ تاریخی در قلب اربیل.','خانه‌های سنگی پلکانی بر دامنهٔ کوه.','نقشی هندسی الهام‌گرفته از بافت سنتی کردی.','انار، میوه‌ای محبوب و نقشی تزئینی در منطقه.','جنگل‌های بلوط کوه‌های زاگرس.','بز کوهی، نماد بلندی‌های ناهموار.','آتش نوروز، نماد نو شدن و رسیدن بهار.','دف، سازی کوبه‌ای در موسیقی و جشن کردی.','تنبور دسته‌بلند از سازهای سنتی کردی.','نشان گل لاله با آرایه‌ای سنتی.']
+  }
+};
+
+
+const I18N_EXTRAS = {
+  en:{ stockDraw:'Draw from stock', tableauAria:'Seven tableau columns', statsAria:'Game statistics', languageFootnote:'You can change this any time from the globe button.' },
+  badini:{ stockDraw:'ژ کۆمێ پەڕەکێکێ بکێشە', tableauAria:'حەفت ستوونێن یاریێ', statsAria:'ئامارێن یاریێ', languageFootnote:'دکارێی هەر دەمێ ب دوگمەیا گۆیێ زمانێ بگوهۆڕی.' },
+  sorani:{ stockDraw:'کێشان لە دەستەی سەرەکی', tableauAria:'حەوت ستوونی یاری', statsAria:'ئاماری یاری', languageFootnote:'هەر کاتێک دەتەوێت لە دوگمەی گۆی زەوی زمانەکە بگۆڕە.' },
+  kurmanji:{ stockDraw:'Ji stokê bikişîne', tableauAria:'Heft stûnên tabloyê', statsAria:'Statîstîkên lîstikê', languageFootnote:'Tu dikarî her dem ji bişkoka globê ziman biguherînî.' },
+  ar:{ stockDraw:'اسحب من الرزمة', tableauAria:'الأعمدة السبعة', statsAria:'إحصاءات اللعبة', languageFootnote:'يمكنك تغيير اللغة في أي وقت من زر الكرة الأرضية.' },
+  tr:{ stockDraw:'Desteden kart çek', tableauAria:'Yedi oyun sütunu', statsAria:'Oyun istatistikleri', languageFootnote:'Dili istediğin zaman dünya simgesinden değiştirebilirsin.' },
+  fa:{ stockDraw:'از دسته کارت بردارید', tableauAria:'هفت ستون بازی', statsAria:'آمار بازی', languageFootnote:'هر زمان بخواهید از دکمهٔ کرهٔ زمین زبان را تغییر دهید.' }
+};
+
+let currentLanguage = storageGet('sunMountainsLanguage') || 'en';
+function tr(key, values = {}) {
+  const lang = I18N[currentLanguage] || I18N.en;
+  let value = lang[key];
+  if (value === undefined) value = (I18N_EXTRAS[currentLanguage] || {})[key];
+  if (value === undefined) value = I18N.en[key] ?? I18N_EXTRAS.en[key] ?? key;
+  if (Array.isArray(value)) return value;
+  return String(value).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+}
+function translateArtShort(index) { return tr('artShort')[index] || ART[index].short; }
+function translateArtName(index) { return tr('artNames')[index] || ART[index].name; }
+function translateArtDesc(index) { return tr('artDesc')[index] || ART[index].description; }
+function translateSuit(index) { return tr('suits')[index] || SUITS[index].name; }
+function translateRank(rank) { return (tr('rankNames')[rank] || RANKS[rank]); }
+function applyLanguage(language, announceChange = false, skipRender = false) {
+  if (!I18N[language]) language = 'en';
+  currentLanguage = language;
+  storageSet('sunMountainsLanguage', language);
+  const meta = LANGUAGES.find(item => item.code === language) || LANGUAGES[0];
+  document.documentElement.lang = language === 'badini' ? 'ku-Arab' : language === 'sorani' ? 'ckb' : language === 'kurmanji' ? 'kmr' : language;
+  document.documentElement.dir = meta.dir;
+  document.body.dir = meta.dir;
+  document.body.dataset.language = language;
+  document.title = tr('brand');
+
+  const set = (selector, key) => { const node = document.querySelector(selector); if (node) node.textContent = tr(key); };
+  set('#eyebrowText','eyebrow'); set('#brandTitle','brand'); set('#editionText','edition');
+  set('#languageBtnText','language'); set('#rulesBtnText','rules'); set('#creditsBtnText','symbols');
+  set('#fullscreenTopBtnText', fullscreenIsActive() ? 'exitFullscreen' : 'fullscreen'); set('#introKicker','kicker'); set('#introTitle','introTitle'); set('#introCopy','introCopy');
+  set('#scoreLabel','score'); set('#movesLabel','moves'); set('#timeLabel','time'); set('#bestLabel','best');
+  set('#newGameText','newGame'); set('#restartBtn','restart'); set('#drawLabel','draw'); set('#undoText','undo'); set('#hintText','hint'); set('#autoText','auto'); set('#themeLabel','theme');
+  set('#fullscreenText', fullscreenIsActive() ? 'exitFullscreen' : 'fullscreen'); set('#tableCaptionText','mountainTable'); set('#footerNoteText','footerNote'); set('#footerDeckText','footerDeck'); set('#keyboardText','keyboard'); set('#languageFootnote','languageFootnote');
+  const titleMap = { rulesBtn:'rules', creditsBtn:'symbols', fullscreenTopBtn:'fullscreenTop', fullscreenBtn:'fullscreenTop', newGameBtn:'newGame', restartBtn:'restart', undoBtn:'undo', hintBtn:'hint', autoBtn:'auto', modalClose:'close' };
+  for (const [id,key] of Object.entries(titleMap)) {
+    const node = $(id); if (!node) continue;
+    const title = key === 'fullscreenTop' ? (fullscreenIsActive() ? tr('exitFullscreen') : tr('fullscreen')) : tr(key);
+    node.title = title;
+    if (id !== 'newGameBtn' && id !== 'restartBtn') node.setAttribute('aria-label', title);
+  }
+  $('stockSlot').setAttribute('aria-label', tr('stockDraw'));
+  $('wasteSlot').setAttribute('aria-label', tr('piles')[1]);
+  $('tableauRow').setAttribute('aria-label', tr('tableauAria'));
+  document.querySelector('.stats').setAttribute('aria-label', tr('statsAria'));
+  document.querySelectorAll('.foundation-slot').forEach((slot,index) => slot.setAttribute('aria-label', tr('foundations')[index]));
+  $('themeSelect').setAttribute('aria-label', tr('theme'));
+  $('languageBtn').setAttribute('aria-label', tr('languageButton'));
+  $('languageChooserClose').setAttribute('aria-label', tr('close')); $('languageChooserClose').title = tr('close');
+  $('themeSelect').querySelectorAll('option').forEach((option,index) => { option.textContent = tr('themes')[index]; });
+  if (!skipRender) render();
+  if (announceChange) announce(tr('languageSaved'));
+}
+function openLanguageChooser(firstRun = false) {
+  const backdrop = $('languageChooser');
+  $('languageChooserTitle').textContent = tr('languagePrompt');
+  $('languageChooserSub').textContent = tr('languageSub');
+  $('languageChooserKicker').textContent = tr('languageButton');
+  $('languageChooserClose').hidden = firstRun;
+  $('languageChoices').innerHTML = LANGUAGES.map(language => `
+    <button class="language-choice${language.code === currentLanguage ? ' active' : ''}" type="button" data-language="${language.code}" lang="${language.code === 'badini' ? 'ku-Arab' : language.code === 'sorani' ? 'ckb' : language.code}" dir="${language.dir}">
+      <span class="language-native">${escapeHtml(language.native)}</span>
+      <span class="language-label">${escapeHtml(language.label)}</span>
+      <span class="language-hint">${escapeHtml(language.hint)}</span>
+      ${language.code === currentLanguage ? '<span class="language-check">✓</span>' : ''}
+    </button>`).join('');
+  backdrop.hidden = false;
+}
+function closeLanguageChooser() { $('languageChooser').hidden = true; }
+
+function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function rankName(rank) { return rank === 1 || rank >= 11 ? translateRank(rank) : String(rank); }
+function rankLabel(rank) { return RANKS[rank]; }
+function getSuitIndex(suit) { return SUITS.findIndex(item => item.key === suit); }
+function isRed(suit) { return SUITS[getSuitIndex(suit)].color === 'red'; }
+function cardText(card) { const index = getSuitIndex(card.suit); return `${rankName(card.rank)} ${translateSuit(index)}`; }
+function artFor(card) {
+  const suitIndex = getSuitIndex(card.suit);
+  const index = (card.rank * 3 + suitIndex * 5 + (card.rank % 3)) % ART.length;
+  return ART[index];
+}
+function isSameSource(a, b) {
+  return a && b && a.pile === b.pile && a.pileIndex === b.pileIndex && a.cardIndex === b.cardIndex;
+}
+function announce(message) { $('message').textContent = message; }
+
+const AVAILABLE_THEMES = ['classic-green', 'highland-emerald', 'royal-burgundy', 'midnight-blue', 'desert-sand', 'plum-twilight'];
+const THEME_LABELS = {
+  'classic-green': 'Classic Green',
+  'highland-emerald': 'Highland Emerald',
+  'royal-burgundy': 'Royal Burgundy',
+  'midnight-blue': 'Midnight Blue',
+  'desert-sand': 'Desert Sand',
+  'plum-twilight': 'Plum Twilight'
+};
+function applyTheme(theme, announceChange = false) {
+  const nextTheme = AVAILABLE_THEMES.includes(theme) ? theme : 'classic-green';
+  document.documentElement.dataset.theme = nextTheme;
+  const selector = $('themeSelect');
+  if (selector) selector.value = nextTheme;
+  storageSet('sunMountainsTheme', nextTheme);
+  if (announceChange) announce(tr('themeSelected', { theme: tr('themes')[AVAILABLE_THEMES.indexOf(nextTheme)] }));
+}
+applyTheme(storageGet('sunMountainsTheme') || 'classic-green');
+
+function fullscreenIsActive() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('pseudo-fullscreen'));
+}
+function syncFullscreenButton() {
+  const active = fullscreenIsActive();
+  const buttons = [$('fullscreenBtn'), $('fullscreenTopBtn')].filter(Boolean);
+  buttons.forEach(button => {
+    const label = active ? tr('exitFullscreen') : tr('fullscreen');
+    const spanId = button.id === 'fullscreenBtn' ? 'fullscreenText' : 'fullscreenTopBtnText';
+    button.innerHTML = `⛶ <span id="${spanId}">${escapeHtml(label)}</span>`;
+    button.setAttribute('aria-label', label);
+    button.title = `${label} (F)`;
+  });
+}
+function updateViewportHeight() {
+  // visualViewport tracks the usable area on mobile browsers as browser chrome moves.
+  const height = window.visualViewport && window.visualViewport.height
+    ? window.visualViewport.height
+    : window.innerHeight;
+  document.documentElement.style.setProperty('--viewport-height', `${Math.round(height)}px`);
+}
+updateViewportHeight();
+window.addEventListener('resize', updateViewportHeight, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', updateViewportHeight, { passive: true });
+async function toggleFullscreen() {
+  const root = document.documentElement;
+  const activeElement = document.fullscreenElement || document.webkitFullscreenElement;
+  if (document.body.classList.contains('pseudo-fullscreen')) {
+    document.body.classList.remove('pseudo-fullscreen');
+    updateViewportHeight();
+    syncFullscreenButton();
+    requestAnimationFrame(() => render());
+    return;
+  }
+  if (activeElement) {
+    try {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) await exit.call(document);
+    } catch (_) {
+      document.body.classList.remove('pseudo-fullscreen');
+    }
+    updateViewportHeight();
+    syncFullscreenButton();
+    return;
+  }
+  try {
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!request) throw new Error('Fullscreen API unavailable');
+    await request.call(root);
+  } catch (_) {
+    // Fallback for mobile browsers without the Fullscreen API: pin the game to
+    // the actual visual viewport and let the board use all available space.
+    document.body.classList.add('pseudo-fullscreen');
+  }
+  updateViewportHeight();
+  syncFullscreenButton();
+  requestAnimationFrame(() => render());
+}
+document.addEventListener('fullscreenchange', () => { updateViewportHeight(); syncFullscreenButton(); requestAnimationFrame(() => render()); });
+document.addEventListener('webkitfullscreenchange', () => { updateViewportHeight(); syncFullscreenButton(); requestAnimationFrame(() => render()); });
+const refreshBoardForViewport = () => window.requestAnimationFrame(() => render());
+window.addEventListener('resize', refreshBoardForViewport, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', refreshBoardForViewport, { passive: true });
+
+function setTimerRunning() {
+  if (timerStartedAt !== null) return;
+  timerStartedAt = Date.now();
+  if (!timerInterval) timerInterval = window.setInterval(updateTimer, 1000);
+  updateTimer();
+}
+function updateTimer() {
+  const total = timerSeconds + (timerStartedAt ? Math.floor((Date.now() - timerStartedAt) / 1000) : 0);
+  const mins = Math.floor(total / 60).toString().padStart(2, '0');
+  const secs = (total % 60).toString().padStart(2, '0');
+  $('timer').textContent = `${mins}:${secs}`;
+}
+function stopTimer() {
+  if (timerStartedAt !== null) timerSeconds += Math.floor((Date.now() - timerStartedAt) / 1000);
+  timerStartedAt = null;
+  if (timerInterval) window.clearInterval(timerInterval);
+  timerInterval = null;
+  updateTimer();
+}
+function currentElapsed() {
+  return timerSeconds + (timerStartedAt ? Math.floor((Date.now() - timerStartedAt) / 1000) : 0);
+}
+function updateStats() {
+  $('score').textContent = state.score;
+  $('moves').textContent = state.moves;
+  const best = Number(storageGet('sunMountainsBest') || 0);
+  $('best').textContent = best > 0 ? best : '—';
+  $('undoBtn').disabled = history.length === 0;
+  $('autoBtn').disabled = state.won;
+  $('hintBtn').disabled = state.won;
+  $('drawOneBtn').classList.toggle('active', drawCount === 1);
+  $('drawThreeBtn').classList.toggle('active', drawCount === 3);
+  $('drawOneBtn').setAttribute('aria-pressed', drawCount === 1 ? 'true' : 'false');
+  $('drawThreeBtn').setAttribute('aria-pressed', drawCount === 3 ? 'true' : 'false');
+}
+function snapshot() {
+  const copy = clone(state);
+  copy.selected = null;
+  history.push(copy);
+  if (history.length > 120) history.shift();
+}
+function makeDeck() {
+  const deck = [];
+  SUITS.forEach((suit, suitIndex) => {
+    for (let rank = 1; rank <= 13; rank++) {
+      deck.push({ id: `${suit.key}-${rank}`, suit: suit.key, rank, faceUp: false, artIndex: (rank * 3 + suitIndex * 5 + (rank % 3)) % ART.length });
+    }
+  });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+function clearHint() {
+  hintTarget = null;
+  if (hintTimeout) window.clearTimeout(hintTimeout);
+  hintTimeout = null;
+}
+function newGame() {
+  stopTimer();
+  timerSeconds = 0;
+  history = [];
+  clearHint();
+  const deck = makeDeck();
+  state.stock = [];
+  state.waste = [];
+  state.foundations = [[], [], [], []];
+  state.tableau = [[], [], [], [], [], [], []];
+  state.selected = null;
+  state.moves = 0;
+  state.score = 0;
+  state.won = false;
+  for (let col = 0; col < 7; col++) {
+    for (let row = 0; row <= col; row++) {
+      const card = deck.pop();
+      card.faceUp = row === col;
+      state.tableau[col].push(card);
+    }
+  }
+  state.stock = deck;
+  initialSnapshot = clone(state);
+  render();
+  announce(tr('newDeal'));
+}
+function restartGame() {
+  if (!initialSnapshot) return newGame();
+  stopTimer();
+  timerSeconds = 0;
+  history = [];
+  clearHint();
+  Object.assign(state, clone(initialSnapshot));
+  state.selected = null;
+  render();
+  announce(tr('resetDeal'));
+}
+function getSourceCards(selection) {
+  if (!selection) return [];
+  if (selection.pile === 'waste') return state.waste.length ? [state.waste[state.waste.length - 1]] : [];
+  if (selection.pile === 'foundation') {
+    const pile = state.foundations[selection.pileIndex];
+    return pile.length ? [pile[pile.length - 1]] : [];
+  }
+  if (selection.pile === 'tableau') {
+    const pile = state.tableau[selection.pileIndex];
+    if (!pile || selection.cardIndex < 0 || selection.cardIndex >= pile.length) return [];
+    return pile.slice(selection.cardIndex);
+  }
+  return [];
+}
+function isValidRun(cards) {
+  if (!cards.length || cards.some(card => !card.faceUp)) return false;
+  for (let i = 0; i < cards.length - 1; i++) {
+    if (cards[i].rank !== cards[i + 1].rank + 1) return false;
+    if (isRed(cards[i].suit) === isRed(cards[i + 1].suit)) return false;
+  }
+  return true;
+}
+function canPlaceOnTableau(card, pile) {
+  if (!pile.length) return card.rank === 13;
+  const top = pile[pile.length - 1];
+  return top.faceUp && top.rank === card.rank + 1 && isRed(top.suit) !== isRed(card.suit);
+}
+function canPlaceOnFoundation(card, foundationIndex) {
+  const pile = state.foundations[foundationIndex];
+  return card.suit === SUITS[foundationIndex].key && card.rank === pile.length + 1;
+}
+function removeFromSource(selection) {
+  if (selection.pile === 'waste') return [state.waste.pop()];
+  if (selection.pile === 'foundation') return [state.foundations[selection.pileIndex].pop()];
+  if (selection.pile === 'tableau') {
+    const pile = state.tableau[selection.pileIndex];
+    const moved = pile.splice(selection.cardIndex);
+    revealTop(selection.pileIndex);
+    return moved;
+  }
+  return [];
+}
+function revealTop(columnIndex) {
+  const pile = state.tableau[columnIndex];
+  if (pile.length && !pile[pile.length - 1].faceUp) pile[pile.length - 1].faceUp = true;
+}
+function finishMove(message) {
+  state.selected = null;
+  state.moves += 1;
+  setTimerRunning();
+  clearHint();
+  checkWin();
+  render();
+  if (!state.won) announce(message);
+}
+function moveSelectedToTableau(targetIndex) {
+  const selected = state.selected;
+  if (!selected || selected.pile === 'tableau' && selected.pileIndex === targetIndex) return false;
+  const moving = getSourceCards(selected);
+  if (!isValidRun(moving)) return false;
+  const target = state.tableau[targetIndex];
+  if (!canPlaceOnTableau(moving[0], target)) return false;
+  snapshot();
+  const cards = removeFromSource(selected);
+  target.push(...cards);
+  if (selected.pile === 'waste') state.score += 5;
+  finishMove(tr('movedTableau', { card: cardText(cards[0]), column: targetIndex + 1 }));
+  return true;
+}
+function moveSelectedToFoundation(foundationIndex) {
+  const selected = state.selected;
+  if (!selected || selected.pile === 'foundation') return false;
+  const moving = getSourceCards(selected);
+  if (moving.length !== 1 || !canPlaceOnFoundation(moving[0], foundationIndex)) return false;
+  snapshot();
+  const cards = removeFromSource(selected);
+  state.foundations[foundationIndex].push(cards[0]);
+  state.score += 10;
+  finishMove(tr('movedFoundation', { card: cardText(cards[0]), suit: translateSuit(foundationIndex) }));
+  return true;
+}
+function selectSource(selection) {
+  const cards = getSourceCards(selection);
+  if (!cards.length || cards.some(card => !card.faceUp) || !isValidRun(cards)) return false;
+  state.selected = selection;
+  clearHint();
+  render();
+  const label = selection.pile === 'tableau' ? `${tr('piles')[3]} ${selection.pileIndex + 1}` : tr('piles')[selection.pile === 'waste' ? 1 : selection.pile === 'foundation' ? 2 : 0];
+  announce(tr('selected', { card: cardText(cards[0]), pile: label }));
+  return true;
+}
+function drawFromStock() {
+  if (state.won) return;
+  state.selected = null;
+  clearHint();
+  if (state.stock.length) {
+    snapshot();
+    const count = Math.min(drawCount, state.stock.length);
+    for (let i = 0; i < count; i++) {
+      const card = state.stock.pop();
+      card.faceUp = true;
+      state.waste.push(card);
+    }
+    state.moves += 1;
+    setTimerRunning();
+    render();
+    announce(tr('drewCards', { count }));
+  } else if (state.waste.length) {
+    snapshot();
+    state.stock = state.waste.slice().reverse().map(card => ({ ...card, faceUp: false }));
+    state.waste = [];
+    state.moves += 1;
+    render();
+    announce(tr('recycled'));
+  } else {
+    announce(tr('emptyStock'));
+  }
+}
+function handleCardClick(element) {
+  if (state.won) return;
+  const pile = element.dataset.pile;
+  const pileIndex = Number(element.dataset.pileIndex || 0);
+  const cardIndex = Number(element.dataset.cardIndex || 0);
+  const target = { pile, pileIndex, cardIndex };
+
+  if (state.selected) {
+    if (isSameSource(state.selected, target)) {
+      state.selected = null;
+      render();
+      announce(tr('cleared'));
+      return;
+    }
+    if (pile === 'tableau' && moveSelectedToTableau(pileIndex)) return;
+    if (pile === 'foundation' && moveSelectedToFoundation(pileIndex)) return;
+  }
+
+  if (pile === 'waste') {
+    if (cardIndex === state.waste.length - 1) selectSource({ pile: 'waste', pileIndex: 0, cardIndex: state.waste.length - 1 });
+    return;
+  }
+  if (pile === 'foundation') {
+    const top = state.foundations[pileIndex][state.foundations[pileIndex].length - 1];
+    if (top) selectSource({ pile: 'foundation', pileIndex, cardIndex: 0 });
+    return;
+  }
+  if (pile === 'tableau') {
+    const card = state.tableau[pileIndex][cardIndex];
+    if (card && card.faceUp) selectSource({ pile: 'tableau', pileIndex, cardIndex });
+  }
+}
+function handleFoundationClick(index) {
+  if (state.selected) {
+    if (moveSelectedToFoundation(index)) return;
+    if (state.foundations[index].length) {
+      selectSource({ pile: 'foundation', pileIndex: index, cardIndex: 0 });
+      return;
+    }
+    announce(tr('foundationWrong'));
+    return;
+  }
+  if (state.foundations[index].length) selectSource({ pile: 'foundation', pileIndex: index, cardIndex: 0 });
+}
+function handleTableauBlankClick(index) {
+  if (state.selected) {
+    if (moveSelectedToTableau(index)) return;
+    announce(tr('kingOnly'));
+  }
+}
+function autoMove() {
+  if (state.won) return;
+  let count = 0;
+  let moved = true;
+  while (moved) {
+    moved = false;
+    const candidates = [];
+    if (state.waste.length) candidates.push({ pile: 'waste', pileIndex: 0, cardIndex: state.waste.length - 1 });
+    state.tableau.forEach((pile, pileIndex) => {
+      if (pile.length && pile[pile.length - 1].faceUp) candidates.push({ pile: 'tableau', pileIndex, cardIndex: pile.length - 1 });
+    });
+    for (const candidate of candidates) {
+      const card = getSourceCards(candidate)[0];
+      if (!card) continue;
+      const foundationIndex = getSuitIndex(card.suit);
+      if (canPlaceOnFoundation(card, foundationIndex)) {
+        state.selected = candidate;
+        if (moveSelectedToFoundation(foundationIndex)) {
+          count++;
+          moved = true;
+          break;
+        }
+      }
+    }
+  }
+  state.selected = null;
+  render();
+  announce(count ? tr('autoMoved', { count }) : tr('autoNone'));
+}
+function possibleTableauTargets(card, sourceColumn = -1) {
+  return state.tableau.map((pile, index) => ({ pile, index })).filter(item => item.index !== sourceColumn && canPlaceOnTableau(card, item.pile));
+}
+function showHint() {
+  clearHint();
+  if (state.won) return;
+  const candidates = [];
+  if (state.waste.length) candidates.push({ source: { pile: 'waste', pileIndex: 0, cardIndex: state.waste.length - 1 }, card: state.waste[state.waste.length - 1] });
+  state.tableau.forEach((pile, pileIndex) => {
+    if (pile.length && pile[pile.length - 1].faceUp) candidates.push({ source: { pile: 'tableau', pileIndex, cardIndex: pile.length - 1 }, card: pile[pile.length - 1] });
+  });
+  for (const item of candidates) {
+    const foundationIndex = getSuitIndex(item.card.suit);
+    if (canPlaceOnFoundation(item.card, foundationIndex)) {
+      hintTarget = { ...item.source, to: 'foundation', targetIndex: foundationIndex };
+      render();
+      announce(tr('hintFoundation', { card: cardText(item.card), suit: translateSuit(foundationIndex) }));
+      hintTimeout = window.setTimeout(() => { clearHint(); render(); }, 2600);
+      return;
+    }
+  }
+  for (const item of candidates) {
+    const sourceCol = item.source.pile === 'tableau' ? item.source.pileIndex : -1;
+    const targets = possibleTableauTargets(item.card, sourceCol);
+    if (targets.length) {
+      hintTarget = { ...item.source, to: 'tableau', targetIndex: targets[0].index };
+      render();
+      announce(tr('hintTableau', { card: cardText(item.card), column: targets[0].index + 1 }));
+      hintTimeout = window.setTimeout(() => { clearHint(); render(); }, 2600);
+      return;
+    }
+  }
+  if (state.stock.length || state.waste.length) {
+    hintTarget = { pile: 'stock', cardIndex: 0 };
+    render();
+    announce(tr('hintStock'));
+    hintTimeout = window.setTimeout(() => { clearHint(); render(); }, 2600);
+    return;
+  }
+  announce(tr('noMoves'));
+}
+function checkWin() {
+  const total = state.foundations.reduce((sum, pile) => sum + pile.length, 0);
+  if (total !== 52 || state.won) return;
+  state.won = true;
+  stopTimer();
+  const oldBest = Number(storageGet('sunMountainsBest') || 0);
+  if (!oldBest || state.score > oldBest) storageSet('sunMountainsBest', String(state.score));
+  updateStats();
+  window.setTimeout(() => openModal(tr('winTitle'), `<div class="win-banner">${tr('winBanner')}</div><p>${tr('winStats', { time: formatTime(currentElapsed()), moves: state.moves, score: state.score })}</p><p>${tr('winFresh')}</p><button class="action-button primary" id="winNewGame" type="button">${tr('playAgain')}</button>`, tr('winKicker')), 240);
+}
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
+}
+function backArtwork() {
+  return `<span class="back-frame"><span class="back-sun">☼</span><span class="back-corner a">✦</span><span class="back-corner b">✦</span></span>`;
+}
+function renderBack() {
+  return `<button class="playing-card card-back" type="button" data-action="stock" aria-label="${escapeHtml(tr('stockDraw'))}">${backArtwork()}</button>`;
+}
+function renderTableauBack(offset, z) {
+  return `<div class="playing-card card-back" style="--offset:${offset}px;--z:${z}" aria-hidden="true">${backArtwork()}</div>`;
+}
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+function renderCard(card, source, selected, offset = null, z = 1, hidden = false) {
+  const suit = SUITS[getSuitIndex(card.suit)];
+  const isSelected = selected && isSameSource(state.selected, source);
+  const isHint = hintTarget && hintTarget.pile === source.pile && hintTarget.pileIndex === source.pileIndex && hintTarget.cardIndex === source.cardIndex;
+  const art = ART[card.artIndex % ART.length];
+  const emblem = renderEmblem(art, suit, card.artIndex % ART.length);
+  const style = offset === null ? '' : `style="--offset:${offset}px;--z:${z}"`;
+  const classes = `playing-card ${suit.color === 'red' ? 'red-suit' : 'black-suit'}${isSelected ? ' selected' : ''}${isHint ? ' hint-card' : ''}${hidden ? ' tucked-card' : ''}`;
+  const label = `${cardText(card)}${hidden ? tr('cardBehind') : ''}`;
+  return `<button type="button" class="${classes}" ${style} data-card="true" data-pile="${source.pile}" data-pile-index="${source.pileIndex}" data-card-index="${source.cardIndex}" aria-label="${escapeHtml(label)}" draggable="false" ${hidden ? 'tabindex="-1" aria-hidden="true"' : ''}>
+    <span class="card-corner">${rankLabel(card.rank)}<span class="corner-suit">${suit.symbol}</span></span>
+    <span class="card-art">${emblem}</span>
+    <span class="card-caption">${escapeHtml(translateArtShort(card.artIndex % ART.length))}</span>
+    <span class="card-corner bottom">${rankLabel(card.rank)}<span class="corner-suit">${suit.symbol}</span></span>
+  </button>`;
+}
+function cardWidth() {
+  // Measure the real grid column instead of guessing from the viewport.
+  // This keeps stacked-card spacing aligned on phones, tablets and desktops.
+  const column = document.querySelector('.tableau-column');
+  const measured = column ? column.getBoundingClientRect().width : 0;
+  if (measured > 0) return measured;
+  return Math.min(96, Math.max(36, (window.innerWidth - 68) / 7));
+}
+function render() {
+  const stockSlot = $('stockSlot');
+  const wasteSlot = $('wasteSlot');
+  stockSlot.setAttribute('aria-label', tr('stockDraw'));
+  wasteSlot.setAttribute('aria-label', tr('piles')[1]);
+  $('tableauRow').setAttribute('aria-label', tr('tableauAria'));
+  stockSlot.innerHTML = state.stock.length ? renderBack() : (state.waste.length ? '<div class="stock-empty" aria-hidden="true">↻</div>' : '<div class="stock-empty" aria-hidden="true">·</div>');
+  const wasteVisible = state.waste.slice(-Math.max(1, drawCount));
+  wasteSlot.classList.toggle('waste-fan', wasteVisible.length > 1);
+  wasteSlot.style.width = wasteVisible.length > 1 ? `calc(var(--card-w) + ${(wasteVisible.length - 1) * 13}px)` : 'var(--card-w)';
+  wasteSlot.innerHTML = wasteVisible.map((card, index) => {
+    const trueIndex = state.waste.length - wasteVisible.length + index;
+    const hidden = trueIndex !== state.waste.length - 1;
+    const html = renderCard(card, { pile: 'waste', pileIndex: 0, cardIndex: trueIndex }, state.selected, null, index + 1, hidden);
+    return html.replace('<button type="button"', `<button style="left:${index * 13}px;z-index:${index + 1}" type="button"`);
+  }).join('');
+
+  document.querySelectorAll('.foundation-slot').forEach((slot, index) => {
+    slot.setAttribute('aria-label', tr('foundations')[index]);
+    const pile = state.foundations[index];
+    if (pile.length) {
+      const card = pile[pile.length - 1];
+      slot.innerHTML = renderCard(card, { pile: 'foundation', pileIndex: index, cardIndex: 0 }, state.selected);
+      slot.classList.remove('empty-foundation');
+    } else {
+      slot.innerHTML = `<div class="foundation-placeholder" aria-hidden="true">${SUITS[index].symbol}</div>`;
+      slot.classList.add('empty-foundation');
+    }
+    slot.classList.toggle('hint-target', !!(hintTarget && hintTarget.to === 'foundation' && hintTarget.targetIndex === index));
+  });
+
+  const width = cardWidth();
+  document.querySelectorAll('.tableau-column').forEach((column, colIndex) => {
+    const pile = state.tableau[colIndex];
+    column.innerHTML = '';
+    column.classList.toggle('empty-target', pile.length === 0);
+    let offset = 0;
+    pile.forEach((card, cardIndex) => {
+      const gap = card.faceUp ? Math.round(width * 0.29) : Math.round(width * 0.16);
+      const source = { pile: 'tableau', pileIndex: colIndex, cardIndex };
+      column.insertAdjacentHTML('beforeend', card.faceUp ? renderCard(card, source, state.selected, offset, cardIndex + 1) : renderTableauBack(offset, cardIndex + 1));
+      offset += gap;
+    });
+    column.style.minHeight = `calc(var(--card-h) + ${Math.max(0, offset)}px)`;
+    column.classList.toggle('hint-target', !!(hintTarget && hintTarget.to === 'tableau' && hintTarget.targetIndex === colIndex));
+  });
+  stockSlot.classList.toggle('hint-card', !!(hintTarget && hintTarget.pile === 'stock'));
+  updateStats();
+  updateTimer();
+}
+function openModal(title, content, kicker = 'THE DECK') {
+  const direction = document.documentElement.dir || document.body.dir || 'ltr';
+  $('modalBackdrop').dir = direction;
+  $('modalBackdrop').querySelector('.modal').dir = direction;
+  $('modalTitle').textContent = title;
+  $('modalKicker').textContent = kicker;
+  $('modalContent').innerHTML = content;
+  $('modalBackdrop').hidden = false;
+}
+function closeModal() { $('modalBackdrop').hidden = true; }
+function formatShortcutHelp(text) {
+  return escapeHtml(text).replace(/\b(Space|N|Z|H)\b/g, token => `<bdi class=\"shortcut-token\" dir=\"ltr\">${token}</bdi>`);
+}
+function showRules() {
+  openModal(tr('rulesTitle'), `
+    <p>${tr('rulesIntro')}</p>
+    <div class="rules-grid">
+      <div class="rule-tile"><strong>${tr('rulesBuild')}</strong><span>${tr('rulesBuildDesc')}</span></div>
+      <div class="rule-tile"><strong>${tr('rulesEmpty')}</strong><span>${tr('rulesEmptyDesc')}</span></div>
+      <div class="rule-tile"><strong>${tr('rulesFoundation')}</strong><span>${tr('rulesFoundationDesc')}</span></div>
+      <div class="rule-tile"><strong>${tr('rulesStock')}</strong><span>${tr('rulesStockDesc')}</span></div>
+      <div class="rule-tile"><strong>${tr('rulesMove')}</strong><span>${tr('rulesMoveDesc')}</span></div>
+      <div class="rule-tile"><strong>${tr('rulesTools')}</strong><span>${tr('rulesToolsDesc')}</span></div>
+    </div>
+    <h3>${tr('rulesScoring')}</h3><p>${formatShortcutHelp(tr('rulesScoringDesc'))}</p>
+  `, tr('rulesKicker'));
+}
+function showCredits() {
+  const symbols = ART.map((art,index) => `<div class="art-credit"><strong>${escapeHtml(translateArtName(index))}</strong><span>${escapeHtml(translateArtDesc(index))}</span></div>`).join('');
+  openModal(tr('creditsTitle'), `
+    <p>${tr('creditsIntro')}</p>
+    <p>${tr('creditsIntro2')}</p>
+    <h3>${tr('creditsHeading')}</h3>${symbols}
+    <p><strong>${tr('creditsOffline')}</strong></p>
+  `, tr('creditsKicker'));
+}
+
+// Universal tap/click controls: useful on phones and tablets.
+board.addEventListener('click', event => {
+  const card = event.target.closest('[data-card="true"]');
+  if (card) {
+    if (card.getAttribute('aria-hidden') === 'true') return;
+    handleCardClick(card);
+    return;
+  }
+  const stock = event.target.closest('[data-action="stock"]');
+  if (stock) { drawFromStock(); return; }
+  const foundation = event.target.closest('.foundation-slot');
+  if (foundation) { handleFoundationClick(Number(foundation.dataset.foundation)); return; }
+  const tableau = event.target.closest('.tableau-column');
+  if (tableau) handleTableauBlankClick(Number(tableau.dataset.pileIndex));
+});
+
+// Unified mouse + touchscreen drag-and-drop. A short touch-hold reveals a
+// floating card preview; moving the finger then carries it to a destination.
+function clearDropHover() {
+  document.querySelectorAll('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+}
+function stopPointerDrag({ clearSelection = false } = {}) {
+  if (!pointerDrag) return;
+  window.clearTimeout(pointerDrag.holdTimer);
+  if (pointerDrag.ghost) pointerDrag.ghost.remove();
+  if (pointerDrag.card) pointerDrag.card.classList.remove('dragging-source');
+  document.body.classList.remove('is-card-dragging');
+  clearDropHover();
+  pointerDrag = null;
+  if (clearSelection && state.selected) {
+    state.selected = null;
+    render();
+  }
+}
+function markNextCardClickAsDrag() {
+  suppressNextCardClick = true;
+  if (suppressClickTimer) window.clearTimeout(suppressClickTimer);
+  suppressClickTimer = window.setTimeout(() => { suppressNextCardClick = false; }, 350);
+}
+function startPointerDrag() {
+  if (!pointerDrag || pointerDrag.started || state.won) return;
+  const { card, source } = pointerDrag;
+  const moving = getSourceCards(source);
+  if (!moving.length || !isValidRun(moving)) return;
+
+  pointerDrag.started = true;
+  state.selected = source;
+  clearHint();
+  card.classList.add('selected', 'dragging-source');
+  const rect = card.getBoundingClientRect();
+  pointerDrag.grabX = Math.max(0, Math.min(rect.width, pointerDrag.startX - rect.left));
+  pointerDrag.grabY = Math.max(0, Math.min(rect.height, pointerDrag.startY - rect.top));
+
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  ghost.style.width = `${rect.width}px`;
+  ghost.style.height = `${rect.height}px`;
+  const face = card.cloneNode(true);
+  face.classList.remove('selected', 'hint-card', 'dragging-source');
+  face.removeAttribute('data-card');
+  face.removeAttribute('draggable');
+  face.setAttribute('aria-hidden', 'true');
+  face.tabIndex = -1;
+  ghost.appendChild(face);
+  if (moving.length > 1) {
+    const count = document.createElement('span');
+    count.className = 'drag-count';
+    count.textContent = `+${moving.length - 1}`;
+    ghost.appendChild(count);
+  }
+  document.body.appendChild(ghost);
+  pointerDrag.ghost = ghost;
+  document.body.classList.add('is-card-dragging');
+  positionDragGhost(pointerDrag.startX, pointerDrag.startY);
+}
+function positionDragGhost(x, y) {
+  if (!pointerDrag || !pointerDrag.ghost) return;
+  pointerDrag.ghost.style.left = `${x - pointerDrag.grabX}px`;
+  pointerDrag.ghost.style.top = `${y - pointerDrag.grabY}px`;
+}
+function updateDropHover(x, y) {
+  clearDropHover();
+  const under = document.elementFromPoint(x, y);
+  if (!under) return;
+  const destination = under.closest('.tableau-column,.foundation-slot');
+  if (destination) destination.classList.add('drop-hover');
+}
+board.addEventListener('pointerdown', event => {
+  if (event.button !== undefined && event.button !== 0) return;
+  const card = event.target.closest('[data-card="true"]');
+  if (!card || card.getAttribute('aria-hidden') === 'true' || state.won) return;
+  const source = {
+    pile: card.dataset.pile,
+    pileIndex: Number(card.dataset.pileIndex || 0),
+    cardIndex: Number(card.dataset.cardIndex || 0)
+  };
+  const moving = getSourceCards(source);
+  if (!moving.length || !isValidRun(moving)) return;
+
+  pointerDrag = {
+    pointerId: event.pointerId, card, source, startX: event.clientX, startY: event.clientY,
+    lastX: event.clientX, lastY: event.clientY, started: false, moved: false, ghost: null, holdTimer: null
+  };
+  // Desktop starts on movement; phones also get a visible preview after a brief hold.
+  if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+    pointerDrag.holdTimer = window.setTimeout(() => startPointerDrag(), 145);
+  }
+});
+window.addEventListener('pointermove', event => {
+  if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+  pointerDrag.lastX = event.clientX;
+  pointerDrag.lastY = event.clientY;
+  const dx = event.clientX - pointerDrag.startX;
+  const dy = event.clientY - pointerDrag.startY;
+  if (!pointerDrag.started && Math.hypot(dx, dy) >= 7) {
+    window.clearTimeout(pointerDrag.holdTimer);
+    startPointerDrag();
+  }
+  if (!pointerDrag.started) return;
+  pointerDrag.moved = pointerDrag.moved || Math.hypot(dx, dy) >= 7;
+  if (event.cancelable) event.preventDefault();
+  positionDragGhost(event.clientX, event.clientY);
+  updateDropHover(event.clientX, event.clientY);
+}, { passive: false });
+window.addEventListener('pointerup', event => {
+  if (!pointerDrag || event.pointerId !== pointerDrag.pointerId) return;
+  const drag = pointerDrag;
+  window.clearTimeout(drag.holdTimer);
+
+  if (!drag.started) {
+    pointerDrag = null;
+    return; // Let the normal click handler select a simple tap.
+  }
+
+  const under = document.elementFromPoint(event.clientX, event.clientY);
+  const targetTableau = under && under.closest('.tableau-column');
+  const targetFoundation = under && under.closest('.foundation-slot');
+  const wasMoved = drag.moved;
+  const sourceCard = drag.card;
+  stopPointerDrag();
+  markNextCardClickAsDrag();
+
+  if (!wasMoved) {
+    // A long-press without movement behaves like a tap-to-select.
+    state.selected = null;
+    handleCardClick(sourceCard);
+    return;
+  }
+
+  let ok = false;
+  if (targetTableau) ok = moveSelectedToTableau(Number(targetTableau.dataset.pileIndex));
+  else if (targetFoundation) ok = moveSelectedToFoundation(Number(targetFoundation.dataset.foundation));
+  if (!ok) {
+    state.selected = null;
+    render();
+    announce(tr('invalidMove'));
+  }
+}, { passive: true });
+window.addEventListener('pointercancel', event => {
+  if (pointerDrag && event.pointerId === pointerDrag.pointerId) stopPointerDrag({ clearSelection: true });
+}, { passive: true });
+// Prevent the synthetic click that some mobile browsers emit after a drag.
+board.addEventListener('click', event => {
+  if (!suppressNextCardClick || !event.target.closest('[data-card="true"]')) return;
+  suppressNextCardClick = false;
+  if (suppressClickTimer) window.clearTimeout(suppressClickTimer);
+  suppressClickTimer = null;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+board.addEventListener('contextmenu', event => {
+  if (event.target.closest('[data-card="true"]')) event.preventDefault();
+});
+
+let resizeFrame = 0;
+window.addEventListener('resize', () => {
+  if (resizeFrame) cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = 0;
+    render();
+  });
+}, { passive: true });
+window.addEventListener('orientationchange', () => {
+  window.setTimeout(render, 80);
+}, { passive: true });
+
+$('newGameBtn').addEventListener('click', newGame);
+$('restartBtn').addEventListener('click', restartGame);
+$('undoBtn').addEventListener('click', () => {
+  if (!history.length) return;
+  const previous = history.pop();
+  Object.assign(state, clone(previous));
+  clearHint();
+  render();
+  announce(tr('undone'));
+});
+$('hintBtn').addEventListener('click', showHint);
+$('autoBtn').addEventListener('click', autoMove);
+$('drawOneBtn').addEventListener('click', () => { drawCount = 1; storageSet('sunMountainsDraw', '1'); render(); announce(tr('drawOne')); });
+$('drawThreeBtn').addEventListener('click', () => { drawCount = 3; storageSet('sunMountainsDraw', '3'); render(); announce(tr('drawThree')); });
+$('rulesBtn').addEventListener('click', showRules);
+$('creditsBtn').addEventListener('click', showCredits);
+$('languageBtn').addEventListener('click', () => openLanguageChooser(false));
+$('languageChoices').addEventListener('click', event => {
+  const choice = event.target.closest('[data-language]');
+  if (!choice) return;
+  applyLanguage(choice.dataset.language, true);
+  closeLanguageChooser();
+});
+$('languageChooserClose').addEventListener('click', closeLanguageChooser);
+$('languageChooser').addEventListener('click', event => { if (event.target === $('languageChooser') && storageGet('sunMountainsLanguage')) closeLanguageChooser(); });
+$('themeSelect').addEventListener('change', event => applyTheme(event.target.value, true));
+$('fullscreenBtn').addEventListener('click', toggleFullscreen);
+$('fullscreenTopBtn').addEventListener('click', toggleFullscreen);
+syncFullscreenButton();
+$('modalClose').addEventListener('click', closeModal);
+$('modalBackdrop').addEventListener('click', event => { if (event.target === $('modalBackdrop')) closeModal(); });
+$('modalContent').addEventListener('click', event => { if (event.target.id === 'winNewGame') { closeModal(); newGame(); } });
+window.addEventListener('keydown', event => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+  if (!$('modalBackdrop').hidden && event.key === 'Escape') { closeModal(); return; }
+  if (event.key === 'Escape' && document.body.classList.contains('pseudo-fullscreen')) { document.body.classList.remove('pseudo-fullscreen'); updateViewportHeight(); syncFullscreenButton(); return; }
+  if (event.key.toLowerCase() === 'f') { event.preventDefault(); toggleFullscreen(); }
+  else if (event.key.toLowerCase() === 'n') newGame();
+  else if (event.key.toLowerCase() === 'z') $('undoBtn').click();
+  else if (event.key.toLowerCase() === 'h') showHint();
+  else if (event.code === 'Space' && $('modalBackdrop').hidden) { event.preventDefault(); drawFromStock(); }
+});
+const shouldChooseLanguage = !storageGet('sunMountainsLanguage');
+applyLanguage(currentLanguage, false, true);
+newGame();
+if (shouldChooseLanguage) window.setTimeout(() => openLanguageChooser(true), 320);
+
+  </script>
+</body>
+</html>
